@@ -1,0 +1,9 @@
+{
+  "top_n": 300,
+  "weights": {"price": 0.20, "derivatives": 0.20, "onchain": 0.20, "flow": 0.15, "sentiment": 0.10, "structure": 0.15},
+  "whale_top": 60,
+  "whale_min_usd": 1000000,
+  "lookback": {"4h": 42, "1d": 14},
+  "mom_range": {"4h": 0.15, "1d": 0.25},
+  "hist_max": {"4h": 2200, "1d": 1500}
+}
