@@ -23,11 +23,16 @@ input{color:var(--t);min-width:150px}select{color:var(--t)}
 .gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #26262a}
 th{color:var(--m);font-weight:400;font-size:12px;position:sticky;top:0;background:var(--card)}td.l,th.l{text-align:start}
-tr.c{cursor:pointer}tr.c:hover{background:#222226}.wrap{overflow:auto;max-height:68vh}
+tr.c{cursor:pointer}tr.c:hover{background:#222226}.wrap{overflow:auto;max-height:68vh}.wrap.s{max-height:360px}
 .bar{height:10px;border-radius:6px;background:#141416;overflow:hidden;display:flex;box-shadow:inset 2px 2px 4px #0b0b0c}.bar>i{display:block;height:100%;background:var(--g);border-radius:6px}
-.bad{color:#e8333f}.hide{display:none}canvas{max-height:340px}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.bad{color:#e8333f}.hide{display:none}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.chartbox{position:relative;height:300px;border-radius:18px;padding:12px 8px 6px;margin:10px 0 6px;background:linear-gradient(180deg,#19191c,#1c1c1f)}
+.empty{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--card);color:var(--m);padding:3px 14px;border-radius:99px;font-size:11px;box-shadow:3px 3px 8px var(--s1),-2px -2px 6px var(--s2);white-space:nowrap;z-index:2}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--m);margin-top:6px}
+.legend i{display:inline-block;width:24px;height:4px;border-radius:3px;margin-inline-end:7px;vertical-align:middle}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:8px;border-radius:30px;background:var(--g);box-shadow:0 14px 32px rgba(0,0,0,.55);z-index:9}
-.dock button{border:0;background:none;color:#ffd9d4;border-radius:22px;padding:8px 14px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.dock button{border:0;background:none;color:#ffd9d4;border-radius:22px;padding:8px 14px;font:inherit;font-size:11px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 .dock button.on{background:#f4f4f6;color:#8a1f33;box-shadow:0 4px 10px rgba(0,0,0,.3)}.dock svg{width:22px;height:22px;fill:currentColor}
 .sub{color:var(--m);font-size:12px}
 </style></head><body>
@@ -38,11 +43,14 @@ tr.c{cursor:pointer}tr.c:hover{background:#222226}.wrap{overflow:auto;max-height
 <label class="sub"><input type="checkbox" id="price" checked style="min-width:0"> نمایش قیمت</label><span id="upd" class="sub"></span></div>
 <div id="msg"></div>
 <section id="g" class="tab"><div class="card hero" id="hero"></div><div class="grid" id="mini"></div>
-<div class="card"><div class="inset" style="border-radius:18px;padding:10px"><canvas id="gc"></canvas></div><div class="sub" id="gnote" style="margin-top:8px"></div></div>
+<div class="card"><div class="ch"><b>روند شاخص ترس و طمع</b><span class="sub" id="gcount"></span></div>
+<div class="legend"><span><i style="background:linear-gradient(90deg,#e8333f,#f6a21e,#1fb26b)"></i>شاخص (رنگ بر اساس ناحیه)</span><span><i style="background:#7d8bff"></i>قیمت بیت‌کوین</span></div>
+<div class="chartbox inset"><div class="empty hide" id="gce"></div><canvas id="gc"></canvas></div><div class="sub" id="gnote"></div></div>
+<div class="card"><div class="ch"><b>تاریخچه‌ی شاخص</b><span class="sub">جدیدترین‌ها بالاست</span></div><div class="wrap s"><table id="gt"></table></div></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><b>سهم هر مؤلفه در امتیاز نهایی</b><div id="gcon"></div></div><div class="card"><b>مقایسه با شاخص‌های دیگر</b><div id="gcmp"></div></div></div></section>
 <section id="c" class="tab hide"><div class="row"><input id="q" placeholder="جست‌وجوی ارز..."><select id="sort"><option value="rank">مرتب‌سازی: ارزش بازار</option><option value="hi">شاخص: زیاد به کم</option><option value="lo">شاخص: کم به زیاد</option><option value="chg">بیشترین تغییر شاخص</option><option value="gap">اختلاف اسمارت‌مانی و احساسات</option></select>
 <select id="flt"><option value="">همه وضعیت‌ها</option><option value="Extreme Fear">ترس شدید</option><option value="Fear">ترس</option><option value="Neutral">خنثی</option><option value="Greed">طمع</option><option value="Extreme Greed">طمع شدید</option></select></div>
-<div id="det" class="card hide"><b id="dt"></b><div class="sub" id="dsub"></div><div class="inset" style="border-radius:18px;padding:10px;margin:10px 0"><canvas id="cc"></canvas></div><div id="dcon"></div></div>
+<div id="det" class="card hide"><b id="dt"></b><div class="sub" id="dsub"></div><div class="legend"><span><i style="background:linear-gradient(90deg,#e8333f,#f6a21e,#1fb26b)"></i>شاخص ارز</span><span><i style="background:#7d8bff"></i>قیمت (دلار)</span></div><div class="chartbox inset"><div class="empty hide" id="cce"></div><canvas id="cc"></canvas></div><div id="dcon"></div></div>
 <div class="card wrap"><table id="ct"></table></div></section>
 <section id="w" class="tab hide"><div class="card"><div class="sub" id="wn"></div></div><div class="card wrap"><table id="wt"></table></div></section>
 <section id="a" class="tab hide"><div class="row"><select id="at"><option value="">همه سیگنال‌ها</option></select></div><div class="card wrap"><table id="al"></table></div>
@@ -68,19 +76,33 @@ Chart.defaults.font.family='Vazirmatn,Tahoma';Chart.defaults.color='#8c8c96';
 function gauge(v,size,sw,fs){gid++;const r=(size-sw)/2,c=2*Math.PI*r,p=v==null?0:v/100*c,h=size/2;
  return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;max-width:100%"><defs><linearGradient id="g${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a21e"/><stop offset="1" stop-color="${COL(v)}"/></linearGradient></defs><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#141416" stroke-width="${sw}"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="url(#g${gid})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${p} ${c}" transform="rotate(-90 ${h} ${h})"/><text x="${h}" y="${h}" text-anchor="middle" dominant-baseline="central" fill="#ececf1" font-size="${fs}" font-weight="800">${fa(v,0)}</text></svg>`}
 const zones={id:'zones',beforeDraw(c){const{ctx,chartArea:a,scales:{y}}=c;[[0,25,'#e5484d'],[25,46,'#f08a4b'],[46,54,'#9aa4b2'],[54,75,'#6cc070'],[75,100,'#1fb26b']].forEach(([lo,hi,col])=>{ctx.save();ctx.globalAlpha=.1;ctx.fillStyle=col;ctx.fillRect(a.left,y.getPixelForValue(hi),a.right-a.left,y.getPixelForValue(lo)-y.getPixelForValue(hi));ctx.restore()})}};
+const grad=(c,area)=>{const{ctx,chartArea:r}=c;if(!r)return'#f6a21e';const g=ctx.createLinearGradient(0,r.bottom,0,r.top);if(area){g.addColorStop(0,'rgba(232,51,63,0)');g.addColorStop(1,'rgba(246,162,30,.30)')}else{g.addColorStop(0,'#e8333f');g.addColorStop(.45,'#f6a21e');g.addColorStop(1,'#1fb26b')}return g};
+const pf=v=>v>=1000?fa(v/1000,0)+' هزار':fa(v,v<1?4:2);
 async function j(p){const r=await fetch('data/'+p+'?t='+Date.now());if(!r.ok)throw new Error(p);return r.json()}
-function draw(id,rows,pi,ref){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0;rows=rows.filter(r=>r[0]>=cut);const sp=$('#price').checked;
- const ds=[{label:'شاخص',data:rows.map(r=>({x:r[0]*1000,y:r[1]})),borderColor:'#f6a21e',borderWidth:2.5,tension:.25,yAxisID:'y',pointRadius:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointBackgroundColor:rows.map(r=>COL(r[1]))}];
- if(sp)ds.push({label:'قیمت',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#7d8bff',borderWidth:1.5,pointRadius:0,yAxisID:'y1'});
+function draw(id,rows,pi,ref){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0;rows=rows.filter(r=>r[0]>=cut);const sp=$('#price').checked,n=rows.length;
+ const e=$('#'+id+'e');if(e){e.classList.toggle('hide',n>1);e.textContent=n==0?'هنوز داده‌ای ثبت نشده':`تاکنون ${fa(n,0)} نقطه ثبت شده؛ با هر به‌روزرسانی نمودار کامل‌تر می‌شود`}
+ const ds=[{label:'شاخص',data:rows.map(r=>({x:r[0]*1000,y:r[1]})),borderColor:c=>grad(c.chart),backgroundColor:c=>grad(c.chart,1),fill:'start',borderWidth:3,tension:.35,yAxisID:'y',
+  pointRadius:n<=40?5:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointHoverRadius:7,pointBackgroundColor:rows.map(r=>COL(r[1])),pointBorderColor:'#1c1c1f',pointBorderWidth:2}];
+ if(sp)ds.push({label:'قیمت',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#7d8bff',borderDash:[5,4],borderWidth:1.6,pointRadius:n<=40?2:0,yAxisID:'y1',fill:false});
+ const x0=n?rows[0][0]*1000:Date.now(),span=n>1?rows[n-1][0]*1000-x0:0,xs=n<2?{min:x0-432e5,max:x0+432e5}:{};
  if(ref.c)ref.c.destroy();
- ref.c=new Chart($('#'+id),{type:'line',data:{datasets:ds},options:{parsing:false,animation:{duration:200},interaction:{mode:'index',intersect:false},scales:{x:{type:'linear',ticks:{maxTicksLimit:6,callback:v=>new Date(v).toLocaleDateString('fa-IR',{month:'short',day:'numeric'})},grid:{color:'#26262a'}},y:{min:0,max:100,grid:{color:'#26262a'},ticks:{callback:v=>fa(v,0)}},y1:{position:'right',display:sp,grid:{drawOnChartArea:false}}},plugins:{legend:{rtl:true},tooltip:{rtl:true,callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString('fa-IR'),label:c=>c.dataset.label+': '+fa(c.parsed.y,1)}}}},plugins:[zones]});}
+ ref.c=new Chart($('#'+id),{type:'line',data:{datasets:ds},options:{parsing:false,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
+  scales:{x:{type:'linear',...xs,ticks:{maxTicksLimit:5,callback:v=>new Date(v).toLocaleString('fa-IR',span<3*864e5?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{month:'short',day:'numeric'})},grid:{display:false},border:{display:false}},
+   y:{min:0,max:100,ticks:{stepSize:25,callback:v=>fa(v,0)},grid:{color:'#26262a'},border:{display:false}},
+   y1:{position:'right',display:sp,ticks:{callback:pf},grid:{drawOnChartArea:false},border:{display:false}}},
+  plugins:{legend:{display:false},tooltip:{rtl:true,backgroundColor:'#111113',borderColor:'#2f2f33',borderWidth:1,padding:10,cornerRadius:12,titleColor:'#ececf1',bodyColor:'#ececf1',displayColors:false,
+   callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString('fa-IR'),label:c=>c.datasetIndex==0?`شاخص: ${fa(c.parsed.y)} (${LAB(c.parsed.y)})`:`قیمت: ${pf(c.parsed.y)} دلار`}}}},plugins:[zones]});
+ return n}
 function contrib(o,el){const t=Object.values(o).reduce((a,b)=>a+b,0)||1;el.innerHTML=Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="margin:10px 0;flex-wrap:nowrap"><span style="width:120px;flex:none">${NM[k]||k}</span><div class="bar" style="flex:1"><i style="width:${v/t*100}%"></i></div><b style="width:42px;text-align:left">${fa(v)}</b></div>`).join('')}
+function rHist(){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0,all=(hg[tf]||[]).filter(r=>r[0]>=cut),rows=all.slice().reverse().slice(0,40);
+ $('#gt').innerHTML='<tr><th class="l">زمان</th><th>شاخص</th><th>وضعیت</th><th>تغییر</th><th>احساسات</th><th>سلامت</th><th>اسمارت‌مانی</th><th>قیمت بیت‌کوین</th></tr>'+(rows.map((r,i,a)=>{const p=a[i+1],d=p?r[1]-p[1]:null;return `<tr><td class="l">${new Date(r[0]*1000).toLocaleString('fa-IR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td style="color:${COL(r[1])}"><b>${fa(r[1])}</b></td><td>${pill(r[1])}</td><td style="color:${d==null?'#8c8c96':d>=0?'#1fb26b':'#e5484d'}">${d==null?'—':(d>=0?'▲ ':'▼ ')+fa(Math.abs(d))}</td><td>${fa(r[2])}</td><td>${fa(r[3])}</td><td>${fa(r[4])}</td><td>${r[5]==null?'—':fa(r[5],0)+' $'}</td></tr>`}).join('')||'<tr><td class="l">هنوز داده‌ای ثبت نشده.</td></tr>')}
 function rGlobal(){const g=G.tf[tf];if(!g){$('#hero').innerHTML='برای این تایم‌فریم هنوز داده‌ای نیست.';$('#mini').innerHTML='';return}
  $('#hero').innerHTML=`<div>${gauge(g.score,190,20,52)}</div><div><div class="lbl">امتیاز نهایی بازار</div><div style="margin:6px 0">${pill(g.score)}</div><div class="sub">پوشش داده ${fa(g.coverage*100,0)}٪ · اطمینان ${CF[g.conf]}${g.conf=='low'?' (اعتبار پایین)':''}<br>تغییر نسبت به گام قبل: ${g.change==null?'—':fa(g.change)}<br>${fa(g.breadth,0)}٪ ارزها صعودی · ${fa(g.alt_share,0)}٪ آلت‌کوین‌ها بهتر از بیت‌کوین<br>دامیننس بیت‌کوین: ${fa(G.btc_dominance)}٪</div></div>`;
  $('#mini').innerHTML=[['احساسات بازار',g.sent],['سلامت بازار',g.health],['احساسات اسمارت‌مانی',g.smart]].map(([n,v])=>`<div class="card" style="text-align:center"><div class="lbl">${n}</div>${gauge(v,110,12,30)}<div>${pill(v)}</div></div>`).join('');
  contrib(g.contrib,$('#gcon'));const c=G.compare;
  $('#gcmp').innerHTML=[['آلترنتیو',c.alternative_me],['کوین‌مارکت‌کپ',c.coinmarketcap],['کوین‌گکو',c.coingecko]].map(([n,v])=>`<div class="row" style="margin:10px 0"><span style="width:110px">${n}</span><b>${v==null?'داده ناموجود':fa(v)}</b>${v==null?'':`<span class="sub">اختلاف ${fa(g.score-v)}</span>`}</div>`).join('')+'<div class="sub">ناموجود یعنی منبع رایگان عمومی یا کلید API وجود ندارد.</div>';
- const rows=hg[tf]||[];draw('gc',rows,5,gref);$('#gnote').textContent=rows.length?`تاریخچه از ${new Date(rows[0][0]*1000).toLocaleDateString('fa-IR')} شروع می‌شود (${fa(rows.length,0)} نقطه، فقط داده‌ی واقعی). نقطه‌ها تغییر ناحیه را نشان می‌دهند.`:'هنوز تاریخچه‌ای نیست.'}
+ const rows=hg[tf]||[],n=draw('gc',rows,5,gref);rHist();$('#gcount').textContent=rows.length?`${fa(rows.length,0)} نقطه از ${new Date(rows[0][0]*1000).toLocaleDateString('fa-IR')}`:'';
+ $('#gnote').textContent='فقط داده‌ی واقعی نمایش داده می‌شود و تاریخچه بازسازی نشده است. نقطه‌های بزرگ‌تر تغییر ناحیه را نشان می‌دهند.'}
 function rCoins(){const q=$('#q').value.toLowerCase(),fl=$('#flt').value,s=$('#sort').value;
  let L=C.coins.filter(c=>c.tf[tf]&&(!q||c.sym.toLowerCase().includes(q)||c.name.toLowerCase().includes(q))&&(!fl||c.tf[tf].label==fl));
  const gap=c=>{const t=c.tf[tf];return t.smart==null||t.sent==null?-1:Math.abs(t.smart-t.sent)};
