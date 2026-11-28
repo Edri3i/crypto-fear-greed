@@ -1,0 +1,39 @@
+name: update
+on:
+  schedule:
+    - cron: "7 */4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Compute indices
+        run: python src/run.py
+        env:
+          CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+      - name: Commit data
+        run: |
+          git config user.name "fg-bot"
+          git config user.email "fg-bot@users.noreply.github.com"
+          git add docs/data
+          git diff --cached --quiet || (git commit -m "data update" && git pull --rebase && git push)
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: dep
+        uses: actions/deploy-pages@v4
