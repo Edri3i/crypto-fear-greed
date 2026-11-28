@@ -1,80 +1,106 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crypto Fear & Greed Intelligence</title>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1c1f"><title>شاخص | ترس و طمع بازار کریپتو</title>
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#0b0f14;--p:#121923;--l:#1c2430;--t:#e6edf7;--m:#8795a8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--l)}
-h1{font-size:17px;margin:0;flex:1;letter-spacing:.3px}
-button,select,input{background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 11px;font:inherit}
-button{cursor:pointer}button.on{background:#25344a;border-color:#3b5174}
-nav{display:flex;gap:4px;padding:10px 18px;overflow:auto}main{padding:0 18px 40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}
-.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px;margin-bottom:12px}
-.big{font-size:38px;font-weight:700;line-height:1}.sub{color:var(--m);font-size:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}
-th{color:var(--m);font-weight:500}th:first-child,td:first-child,td.l,th.l{text-align:left}
-tr.c:hover{background:#17202c;cursor:pointer}.wrap{overflow:auto;max-height:70vh}
-.bar{height:8px;border-radius:4px;background:var(--l);overflow:hidden;display:flex}.pill{padding:2px 8px;border-radius:99px;font-size:12px;color:#0b0f14}
-.bad{color:#e5484d}.hide{display:none}canvas{max-height:360px}
-@media(max-width:600px){.big{font-size:30px}}
+:root{--bg:#232326;--card:#1c1c1f;--s1:#111113;--s2:#2f2f33;--t:#ececf1;--m:#8c8c96;--g:linear-gradient(135deg,#f6a21e,#e8333f 65%,#a3326b)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.6 Vazirmatn,Tahoma,system-ui,sans-serif;padding:0 14px 120px}
+.top{display:flex;align-items:center;gap:12px;padding:18px 4px 6px;max-width:1100px;margin:auto}
+.top svg{width:46px;height:46px;flex:none}.brand{font-size:26px;font-weight:800;line-height:1.1}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--m)}.date{margin-inline-start:auto;text-align:left;color:var(--m);font-size:12px}
+.wrapx{max-width:1100px;margin:auto}
+.card{background:var(--card);border-radius:24px;box-shadow:9px 9px 20px var(--s1),-6px -6px 16px var(--s2);padding:16px;margin:14px 0}
+.inset{box-shadow:inset 4px 4px 9px var(--s1),inset -3px -3px 8px var(--s2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.grid .card{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip,select,input{font:inherit;color:var(--m);background:var(--card);border:0;border-radius:14px;padding:8px 16px;box-shadow:4px 4px 9px var(--s1),-3px -3px 8px var(--s2)}
+.chip{cursor:pointer}.chip.on{color:#f0553f;font-weight:600;box-shadow:inset 3px 3px 7px var(--s1),inset -2px -2px 6px var(--s2)}
+input{color:var(--t);min-width:150px}select{color:var(--t)}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}.hero>div{text-align:center}
+.lbl{color:var(--m);font-size:12px}.pill{display:inline-block;padding:1px 12px;border-radius:99px;font-size:12px;color:#17171a;font-weight:600}
+.gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #26262a}
+th{color:var(--m);font-weight:400;font-size:12px;position:sticky;top:0;background:var(--card)}td.l,th.l{text-align:start}
+tr.c{cursor:pointer}tr.c:hover{background:#222226}.wrap{overflow:auto;max-height:68vh}
+.bar{height:10px;border-radius:6px;background:#141416;overflow:hidden;display:flex;box-shadow:inset 2px 2px 4px #0b0b0c}.bar>i{display:block;height:100%;background:var(--g);border-radius:6px}
+.bad{color:#e8333f}.hide{display:none}canvas{max-height:340px}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:8px;border-radius:30px;background:var(--g);box-shadow:0 14px 32px rgba(0,0,0,.55);z-index:9}
+.dock button{border:0;background:none;color:#ffd9d4;border-radius:22px;padding:8px 14px;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.dock button.on{background:#f4f4f6;color:#8a1f33;box-shadow:0 4px 10px rgba(0,0,0,.3)}.dock svg{width:22px;height:22px;fill:currentColor}
+.sub{color:var(--m);font-size:12px}
 </style></head><body>
-<header><h1>Crypto Fear &amp; Greed Intelligence</h1>
-<div><button id="b4h" class="on">4H</button> <button id="b1d">1D</button></div>
-<select id="rng"><option value="7">7 days</option><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">1 year</option><option value="0">All history</option></select>
-<label class="sub"><input type="checkbox" id="price" checked> price</label><span id="upd" class="sub"></span></header>
-<nav><button data-t="g" class="on">Global Market</button><button data-t="c">Individual Coins</button><button data-t="w">Whale &amp; Smart Money</button><button data-t="a">Market Analytics</button></nav>
-<main id="msg"></main>
-<main id="g" class="tab"><div class="grid" id="cards"></div>
-<div class="card"><canvas id="gc"></canvas><div class="sub" id="gnote"></div></div>
-<div class="grid"><div class="card"><b>Component contribution to score</b><div id="gcon"></div></div><div class="card"><b>Comparison with other indices</b><div id="gcmp"></div></div></div></main>
-<main id="c" class="tab hide"><div class="row"><input id="q" placeholder="Search coin..."><select id="sort"><option value="rank">Market cap</option><option value="hi">Fear &amp; Greed: high to low</option><option value="lo">Fear &amp; Greed: low to high</option><option value="chg">Biggest index change</option><option value="gap">Smart money vs sentiment gap</option></select>
-<select id="flt"><option value="">All states</option><option>Extreme Fear</option><option>Fear</option><option>Neutral</option><option>Greed</option><option>Extreme Greed</option></select></div>
-<div id="det" class="card hide"><b id="dt"></b><div class="sub" id="dsub"></div><canvas id="cc"></canvas><div id="dcon"></div></div>
-<div class="card wrap"><table id="ct"></table></div></main>
-<main id="w" class="tab hide"><div class="card"><div class="sub" id="wn"></div></div><div class="card wrap"><table id="wt"></table></div></main>
-<main id="a" class="tab hide"><div class="row"><select id="at"><option value="">All alert types</option></select></div><div class="card wrap"><table id="al"></table></div>
-<div class="grid"><div class="card"><b>Data sources</b><div id="src"></div></div><div class="card"><b>Weights (config.json)</b><div id="wts"></div></div></div>
-<div class="sub">Signals are analytical probabilities, not predictions or financial advice. Missing data is excluded and weights are redistributed; see coverage/confidence.</div></main>
+<div class="top"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#1c1c1f"/><path d="M12 40A20 20 0 0 1 32 12" fill="none" stroke="#e8333f" stroke-width="7" stroke-linecap="round"/><path d="M32 12A20 20 0 0 1 52 40" fill="none" stroke="#f6a21e" stroke-width="7" stroke-linecap="round"/><path d="M32 40L43 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="4.5" fill="#fff"/></svg>
+<div class="brand gt">شاخص<small>تحلیل ترس و طمع بازار ارزهای دیجیتال</small></div><div class="date" id="dt0"></div></div>
+<div class="wrapx"><div class="row" style="margin:12px 0"><button class="chip on" id="b4h">۴ ساعته</button><button class="chip" id="b1d">روزانه</button>
+<select id="rng"><option value="7">۷ روز</option><option value="30">۳۰ روز</option><option value="90" selected>۹۰ روز</option><option value="180">۱۸۰ روز</option><option value="365">یک سال</option><option value="0">کل تاریخچه</option></select>
+<label class="sub"><input type="checkbox" id="price" checked style="min-width:0"> نمایش قیمت</label><span id="upd" class="sub"></span></div>
+<div id="msg"></div>
+<section id="g" class="tab"><div class="card hero" id="hero"></div><div class="grid" id="mini"></div>
+<div class="card"><div class="inset" style="border-radius:18px;padding:10px"><canvas id="gc"></canvas></div><div class="sub" id="gnote" style="margin-top:8px"></div></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><b>سهم هر مؤلفه در امتیاز نهایی</b><div id="gcon"></div></div><div class="card"><b>مقایسه با شاخص‌های دیگر</b><div id="gcmp"></div></div></div></section>
+<section id="c" class="tab hide"><div class="row"><input id="q" placeholder="جست‌وجوی ارز..."><select id="sort"><option value="rank">مرتب‌سازی: ارزش بازار</option><option value="hi">شاخص: زیاد به کم</option><option value="lo">شاخص: کم به زیاد</option><option value="chg">بیشترین تغییر شاخص</option><option value="gap">اختلاف اسمارت‌مانی و احساسات</option></select>
+<select id="flt"><option value="">همه وضعیت‌ها</option><option value="Extreme Fear">ترس شدید</option><option value="Fear">ترس</option><option value="Neutral">خنثی</option><option value="Greed">طمع</option><option value="Extreme Greed">طمع شدید</option></select></div>
+<div id="det" class="card hide"><b id="dt"></b><div class="sub" id="dsub"></div><div class="inset" style="border-radius:18px;padding:10px;margin:10px 0"><canvas id="cc"></canvas></div><div id="dcon"></div></div>
+<div class="card wrap"><table id="ct"></table></div></section>
+<section id="w" class="tab hide"><div class="card"><div class="sub" id="wn"></div></div><div class="card wrap"><table id="wt"></table></div></section>
+<section id="a" class="tab hide"><div class="row"><select id="at"><option value="">همه سیگنال‌ها</option></select></div><div class="card wrap"><table id="al"></table></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><b>منابع داده</b><div id="src"></div></div><div class="card"><b>وزن گروه‌ها</b><div id="wts"></div></div></div>
+<div class="sub">سیگنال‌ها احتمال تحلیلی هستند، نه پیش‌بینی قطعی و نه توصیه‌ی مالی. داده‌ی ناموجود از محاسبه حذف و وزن‌ها بازتوزیع می‌شود؛ پوشش و اطمینان را ببینید.</div></section></div>
+<nav class="dock"><button class="on" data-t="g"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>بازار کل</button>
+<button data-t="c"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v1.2c1.4.3 2.3 1.2 2.4 2.5h-1.8c-.1-.6-.6-1-1.5-1-.9 0-1.4.4-1.4.9 0 .6.5.8 1.8 1.1 1.7.4 3 .9 3 2.5 0 1.2-1 2.1-2.5 2.4V17h-2v-1.4c-1.6-.3-2.6-1.3-2.7-2.7h1.8c.1.8.8 1.2 1.8 1.2s1.6-.4 1.6-1c0-.6-.5-.9-1.9-1.2-1.6-.4-2.9-.9-2.9-2.4 0-1.2.9-2.1 2.3-2.4V7z"/></svg>ارزها</button>
+<button data-t="w"><svg viewBox="0 0 24 24"><path d="M3 13h3l3-8 4 15 3-9h5v-2h-3.6l-1.9 5.6L11 1 7.4 11H3z"/></svg>نهنگ‌ها</button>
+<button data-t="a"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H2V2h2zm3-3V10h3v7zm5 0V6h3v11zm5 0v-5h3v5z"/></svg>تحلیل</button></nav>
 <script>
 const $=s=>document.querySelector(s),COL=s=>s==null?'#586070':s<=25.5?'#e5484d':s<=46.5?'#f08a4b':s<=54.5?'#9aa4b2':s<=75.5?'#6cc070':'#1fb26b';
-const LAB=s=>s==null?'n/a':s<=25.5?'Extreme Fear':s<=46.5?'Fear':s<=54.5?'Neutral':s<=75.5?'Greed':'Extreme Greed';
-const NM={price:'Price behaviour',derivatives:'Derivatives & whales',onchain:'On-chain',flow:'Capital flow',sentiment:'Public sentiment',structure:'Market structure'};
-const f1=x=>x==null?'n/a':Number(x).toFixed(1),pill=s=>`<span class="pill" style="background:${COL(s)}">${LAB(s)}</span>`;
-let tf='4h',G,C,W,A,hg,gref={},cref={},sel=null;
-const zones={id:'zones',beforeDraw(c){const{ctx,chartArea:a,scales:{y}}=c;[[0,25,'#e5484d'],[25,46,'#f08a4b'],[46,54,'#9aa4b2'],[54,75,'#6cc070'],[75,100,'#1fb26b']].forEach(([lo,hi,col])=>{ctx.save();ctx.globalAlpha=.09;ctx.fillStyle=col;ctx.fillRect(a.left,y.getPixelForValue(hi),a.right-a.left,y.getPixelForValue(lo)-y.getPixelForValue(hi));ctx.restore()})}};
+const LAB=s=>s==null?'نامشخص':s<=25.5?'ترس شدید':s<=46.5?'ترس':s<=54.5?'خنثی':s<=75.5?'طمع':'طمع شدید';
+const NM={price:'رفتار قیمت',derivatives:'مشتقات و نهنگ‌ها',onchain:'داده‌های آنچین',flow:'جریان سرمایه',sentiment:'احساسات عمومی',structure:'ساختار بازار'};
+const CF={high:'بالا',medium:'متوسط',low:'پایین'};
+const SRC={coingecko_markets:'کوین‌گکو: فهرست بازار',coingecko_global:'کوین‌گکو: دامیننس',binance_spot_klines:'بایننس: کندل‌ها',hyperliquid_assets:'هایپرلیکوید: مشتقات',hyperliquid_whales:'هایپرلیکوید: نهنگ‌ها',alternative_me_fng:'آلترنتیو: ترس و طمع',cmc_fng:'کوین‌مارکت‌کپ: ترس و طمع'};
+const TY={'Abnormal funding':'فاندینگ غیرعادی','Open Interest spike':'جهش اوپن اینترست','Sentiment/price divergence':'واگرایی احساسات و قیمت','Smart money vs public':'اسمارت‌مانی در برابر عموم','Sudden sentiment shift':'تغییر ناگهانی احساسات','Possible bottom zone':'احتمال ناحیه کف','Possible top zone':'احتمال ناحیه سقف','Coin vs market gap':'اختلاف ارز با بازار'};
+const fa=(x,d=1)=>x==null?'—':Number(x).toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RS=[[/^Annualised funding (-?\d+)%: crowded longs/,m=>`فاندینگ سالانه ${fa(m[1],0)}٪؛ ازدحام در موقعیت‌های خرید`],[/^Annualised funding (-?\d+)%: crowded shorts/,m=>`فاندینگ سالانه ${fa(m[1],0)}٪؛ ازدحام در موقعیت‌های فروش`],[/^OI changed ([+-]?\d+)% since last snapshot \(\$(\d+)M\)/,m=>`تغییر اوپن اینترست ${fa(m[1],0)}٪ نسبت به اسنپ‌شات قبل (${fa(m[2],0)} میلیون دلار)`],[/^Price strongly up/,()=>'قیمت به‌شدت صعودی است اما شاخص ترکیبی ضعیف است'],[/^Price strongly down/,()=>'قیمت به‌شدت نزولی است اما شاخص ترکیبی قوی است'],[/^Smart money (\d+) vs sentiment (\d+)/,m=>`اسمارت‌مانی ${fa(m[1],0)} در برابر احساسات ${fa(m[2],0)}`],[/^Index moved ([+-]?[\d.]+) in one 4H step/,m=>`شاخص در یک گام ۴ساعته ${fa(m[1],1)} واحد تغییر کرد`],[/^Extreme Fear with RSI/,()=>'ترس شدید همراه با RSI زیر ۳۰ (احتمال، نه پیش‌بینی)'],[/^Extreme Greed with RSI/,()=>'طمع شدید همراه با RSI بالای ۷۰ (احتمال، نه پیش‌بینی)'],[/^Coin (\d+) vs global (\d+)/,m=>`ارز ${fa(m[1],0)} در برابر بازار کل ${fa(m[2],0)}`]];
+const tr=s=>{for(const[r,f]of RS){const m=s.match(r);if(m)return f(m)}return s};
+const pill=s=>`<span class="pill" style="background:${COL(s)}">${LAB(s)}</span>`;
+let tf='4h',G,C,W,A,hg,gref={},cref={},sel=null,gid=0;
+Chart.defaults.font.family='Vazirmatn,Tahoma';Chart.defaults.color='#8c8c96';
+function gauge(v,size,sw,fs){gid++;const r=(size-sw)/2,c=2*Math.PI*r,p=v==null?0:v/100*c,h=size/2;
+ return `<svg viewBox="0 0 ${size} ${size}" style="width:${size}px;max-width:100%"><defs><linearGradient id="g${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6a21e"/><stop offset="1" stop-color="${COL(v)}"/></linearGradient></defs><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#141416" stroke-width="${sw}"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="url(#g${gid})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${p} ${c}" transform="rotate(-90 ${h} ${h})"/><text x="${h}" y="${h}" text-anchor="middle" dominant-baseline="central" fill="#ececf1" font-size="${fs}" font-weight="800">${fa(v,0)}</text></svg>`}
+const zones={id:'zones',beforeDraw(c){const{ctx,chartArea:a,scales:{y}}=c;[[0,25,'#e5484d'],[25,46,'#f08a4b'],[46,54,'#9aa4b2'],[54,75,'#6cc070'],[75,100,'#1fb26b']].forEach(([lo,hi,col])=>{ctx.save();ctx.globalAlpha=.1;ctx.fillStyle=col;ctx.fillRect(a.left,y.getPixelForValue(hi),a.right-a.left,y.getPixelForValue(lo)-y.getPixelForValue(hi));ctx.restore()})}};
 async function j(p){const r=await fetch('data/'+p+'?t='+Date.now());if(!r.ok)throw new Error(p);return r.json()}
 function draw(id,rows,pi,ref){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0;rows=rows.filter(r=>r[0]>=cut);const sp=$('#price').checked;
- const ds=[{label:'Index',data:rows.map(r=>({x:r[0]*1000,y:r[1]})),borderColor:'#e6edf7',borderWidth:2,tension:.2,yAxisID:'y',pointRadius:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointBackgroundColor:rows.map(r=>COL(r[1]))}];
- if(sp)ds.push({label:'Price',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#5b8def',borderWidth:1.5,pointRadius:0,yAxisID:'y1'});
+ const ds=[{label:'شاخص',data:rows.map(r=>({x:r[0]*1000,y:r[1]})),borderColor:'#f6a21e',borderWidth:2.5,tension:.25,yAxisID:'y',pointRadius:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointBackgroundColor:rows.map(r=>COL(r[1]))}];
+ if(sp)ds.push({label:'قیمت',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#7d8bff',borderWidth:1.5,pointRadius:0,yAxisID:'y1'});
  if(ref.c)ref.c.destroy();
- ref.c=new Chart($('#'+id),{type:'line',data:{datasets:ds},options:{parsing:false,animation:{duration:200},interaction:{mode:'index',intersect:false},scales:{x:{type:'linear',ticks:{maxTicksLimit:8,callback:v=>new Date(v).toLocaleDateString()},grid:{color:'#1c2430'}},y:{min:0,max:100,grid:{color:'#1c2430'}},y1:{position:'right',display:sp,grid:{drawOnChartArea:false}}},plugins:{tooltip:{callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString(),label:c=>c.dataset.label+': '+f1(c.parsed.y)}}}},plugins:[zones]});}
-function contrib(o,el){const t=Object.values(o).reduce((a,b)=>a+b,0)||1;el.innerHTML=Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="margin:6px 0"><span style="width:150px">${NM[k]||k}</span><div class="bar" style="flex:1"><div style="width:${v/t*100}%;background:#5b8def"></div></div><span>${f1(v)}</span></div>`).join('')}
-function rGlobal(){const g=G.tf[tf];if(!g){$('#cards').innerHTML='<div class="card">No data for this timeframe yet.</div>';return}
- $('#cards').innerHTML=[['Composite score',g.score],['Market Sentiment',g.sent],['Market Health',g.health],['Smart Money Sentiment',g.smart]].map(([n,v],i)=>`<div class="card"><div class="sub">${n}</div><div class="big" style="color:${COL(v)}">${f1(v)}</div>${pill(v)}${i==0?`<div class="sub">coverage ${Math.round(g.coverage*100)}% · confidence ${g.conf}${g.conf=='low'?' (LOW)':''} · Δ ${g.change==null?'n/a':g.change}<br>breadth ${g.breadth}% up · ${g.alt_share}% alts beat BTC · BTC dom. ${f1(G.btc_dominance)}%</div>`:''}</div>`).join('');
+ ref.c=new Chart($('#'+id),{type:'line',data:{datasets:ds},options:{parsing:false,animation:{duration:200},interaction:{mode:'index',intersect:false},scales:{x:{type:'linear',ticks:{maxTicksLimit:6,callback:v=>new Date(v).toLocaleDateString('fa-IR',{month:'short',day:'numeric'})},grid:{color:'#26262a'}},y:{min:0,max:100,grid:{color:'#26262a'},ticks:{callback:v=>fa(v,0)}},y1:{position:'right',display:sp,grid:{drawOnChartArea:false}}},plugins:{legend:{rtl:true},tooltip:{rtl:true,callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString('fa-IR'),label:c=>c.dataset.label+': '+fa(c.parsed.y,1)}}}},plugins:[zones]});}
+function contrib(o,el){const t=Object.values(o).reduce((a,b)=>a+b,0)||1;el.innerHTML=Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="margin:10px 0;flex-wrap:nowrap"><span style="width:120px;flex:none">${NM[k]||k}</span><div class="bar" style="flex:1"><i style="width:${v/t*100}%"></i></div><b style="width:42px;text-align:left">${fa(v)}</b></div>`).join('')}
+function rGlobal(){const g=G.tf[tf];if(!g){$('#hero').innerHTML='برای این تایم‌فریم هنوز داده‌ای نیست.';$('#mini').innerHTML='';return}
+ $('#hero').innerHTML=`<div>${gauge(g.score,190,20,52)}</div><div><div class="lbl">امتیاز نهایی بازار</div><div style="margin:6px 0">${pill(g.score)}</div><div class="sub">پوشش داده ${fa(g.coverage*100,0)}٪ · اطمینان ${CF[g.conf]}${g.conf=='low'?' (اعتبار پایین)':''}<br>تغییر نسبت به گام قبل: ${g.change==null?'—':fa(g.change)}<br>${fa(g.breadth,0)}٪ ارزها صعودی · ${fa(g.alt_share,0)}٪ آلت‌کوین‌ها بهتر از بیت‌کوین<br>دامیننس بیت‌کوین: ${fa(G.btc_dominance)}٪</div></div>`;
+ $('#mini').innerHTML=[['احساسات بازار',g.sent],['سلامت بازار',g.health],['احساسات اسمارت‌مانی',g.smart]].map(([n,v])=>`<div class="card" style="text-align:center"><div class="lbl">${n}</div>${gauge(v,110,12,30)}<div>${pill(v)}</div></div>`).join('');
  contrib(g.contrib,$('#gcon'));const c=G.compare;
- $('#gcmp').innerHTML=[['Alternative.me',c.alternative_me],['CoinMarketCap',c.coinmarketcap],['CoinGecko',c.coingecko]].map(([n,v])=>`<div class="row"><span style="width:130px">${n}</span><b>${v==null?'Missing data':f1(v)}</b>${v==null?'':`<span class="sub">gap ${(g.score-v>=0?'+':'')+f1(g.score-v)}</span>`}</div>`).join('')+'<div class="sub">Missing = no free public source or no API key configured.</div>';
- const rows=(hg[tf]||[]);draw('gc',rows,5,gref);$('#gnote').textContent=rows.length?`History starts ${new Date(rows[0][0]*1000).toLocaleDateString()} (${rows.length} points; no backfill, real data only). Dots mark zone changes.`:'No history yet.'}
+ $('#gcmp').innerHTML=[['آلترنتیو',c.alternative_me],['کوین‌مارکت‌کپ',c.coinmarketcap],['کوین‌گکو',c.coingecko]].map(([n,v])=>`<div class="row" style="margin:10px 0"><span style="width:110px">${n}</span><b>${v==null?'داده ناموجود':fa(v)}</b>${v==null?'':`<span class="sub">اختلاف ${fa(g.score-v)}</span>`}</div>`).join('')+'<div class="sub">ناموجود یعنی منبع رایگان عمومی یا کلید API وجود ندارد.</div>';
+ const rows=hg[tf]||[];draw('gc',rows,5,gref);$('#gnote').textContent=rows.length?`تاریخچه از ${new Date(rows[0][0]*1000).toLocaleDateString('fa-IR')} شروع می‌شود (${fa(rows.length,0)} نقطه، فقط داده‌ی واقعی). نقطه‌ها تغییر ناحیه را نشان می‌دهند.`:'هنوز تاریخچه‌ای نیست.'}
 function rCoins(){const q=$('#q').value.toLowerCase(),fl=$('#flt').value,s=$('#sort').value;
  let L=C.coins.filter(c=>c.tf[tf]&&(!q||c.sym.toLowerCase().includes(q)||c.name.toLowerCase().includes(q))&&(!fl||c.tf[tf].label==fl));
  const gap=c=>{const t=c.tf[tf];return t.smart==null||t.sent==null?-1:Math.abs(t.smart-t.sent)};
  L.sort({rank:(a,b)=>a.rank-b.rank,hi:(a,b)=>b.tf[tf].score-a.tf[tf].score,lo:(a,b)=>a.tf[tf].score-b.tf[tf].score,chg:(a,b)=>Math.abs(b.tf[tf].change||0)-Math.abs(a.tf[tf].change||0),gap:(a,b)=>gap(b)-gap(a)}[s]);
- $('#ct').innerHTML='<tr><th>#</th><th class="l">Coin</th><th>F&G</th><th class="l">State</th><th>Sentiment</th><th>Health</th><th>Smart $</th><th>Δ</th><th>Coverage</th></tr>'+L.map(c=>{const t=c.tf[tf];return `<tr class="c" data-id="${c.id}"><td>${c.rank}</td><td class="l"><b>${c.sym}</b> <span class="sub">${c.name}</span></td><td style="color:${COL(t.score)}"><b>${f1(t.score)}</b></td><td class="l">${pill(t.score)}</td><td>${f1(t.sent)}</td><td>${f1(t.health)}</td><td>${f1(t.smart)}</td><td>${t.change==null?'n/a':t.change}</td><td class="${t.conf=='low'?'bad':''}">${Math.round(t.coverage*100)}% ${t.conf}</td></tr>`}).join('');
+ $('#ct').innerHTML='<tr><th>رتبه</th><th class="l">ارز</th><th>شاخص</th><th>وضعیت</th><th>احساسات</th><th>سلامت</th><th>اسمارت‌مانی</th><th>تغییر</th><th>پوشش</th></tr>'+L.map(c=>{const t=c.tf[tf];return `<tr class="c" data-id="${c.id}"><td>${fa(c.rank,0)}</td><td class="l"><b class="ltr">${c.sym}</b> <span class="sub ltr">${c.name}</span></td><td style="color:${COL(t.score)}"><b>${fa(t.score)}</b></td><td>${pill(t.score)}</td><td>${fa(t.sent)}</td><td>${fa(t.health)}</td><td>${fa(t.smart)}</td><td>${fa(t.change)}</td><td class="${t.conf=='low'?'bad':''}">${fa(t.coverage*100,0)}٪ ${CF[t.conf]}</td></tr>`}).join('');
  document.querySelectorAll('tr.c').forEach(r=>r.onclick=()=>pick(r.dataset.id))}
-async function pick(id){sel=id;const c=C.coins.find(x=>x.id==id),t=c.tf[tf];if(!t)return;$('#det').classList.remove('hide');$('#dt').textContent=`${c.name} (${c.sym}) · ${tf.toUpperCase()}`;
- $('#dsub').textContent=`Updated ${new Date(t.asof*1000).toLocaleString()} · missing: ${t.missing.map(m=>NM[m]).join(', ')||'none'}`+(c.deriv?` · funding ${(c.deriv.funding_apr*100).toFixed(0)}% APR · OI $${(c.deriv.oi_usd/1e6).toFixed(1)}M`:' · no perp data');
+async function pick(id){sel=id;const c=C.coins.find(x=>x.id==id),t=c.tf[tf];if(!t)return;$('#det').classList.remove('hide');$('#dt').innerHTML=`${c.name} (<span class="ltr">${c.sym}</span>) · ${tf=='4h'?'۴ ساعته':'روزانه'} · <span style="color:${COL(t.score)}">${fa(t.score)} ${LAB(t.score)}</span>`;
+ $('#dsub').textContent=`آخرین به‌روزرسانی ${new Date(t.asof*1000).toLocaleString('fa-IR')} · داده ناموجود: ${t.missing.map(m=>NM[m]).join('، ')||'ندارد'}`+(c.deriv?` · فاندینگ سالانه ${fa(c.deriv.funding_apr*100,0)}٪ · اوپن اینترست ${fa(c.deriv.oi_usd/1e6)} میلیون دلار`:' · بدون داده‌ی بازار مشتقات');
  contrib(t.contrib,$('#dcon'));try{const h=await j('hist/c/'+id+'.json');draw('cc',h[tf]||[],2,cref)}catch(e){}scrollTo({top:$('#det').offsetTop-80,behavior:'smooth'})}
-function rWhales(){$('#wn').textContent=`${W.note} Accounts read: ${W.accounts}.`;
- $('#wt').innerHTML='<tr><th class="l">Coin</th><th>Long $</th><th>Short $</th><th>Net bias</th><th class="l" style="width:160px">Long / Short</th><th>Traders L/S</th></tr>'+W.coins.map(c=>{const t=c.long+c.short,b=100*(c.long-c.short)/t;return `<tr><td class="l"><b>${c.sym}</b></td><td>${(c.long/1e6).toFixed(1)}M</td><td>${(c.short/1e6).toFixed(1)}M</td><td style="color:${b>=0?'#1fb26b':'#e5484d'}">${b.toFixed(0)}%</td><td><div class="bar"><div style="width:${c.long/t*100}%;background:#1fb26b"></div><div style="flex:1;background:#e5484d"></div></div></td><td>${c.n_long}/${c.n_short}</td></tr>`}).join('')}
-function rAnalytics(){const ty=$('#at').value;$('#al').innerHTML='<tr><th class="l">Coin</th><th class="l">Signal</th><th class="l">Reason</th><th class="l">Drivers</th></tr>'+(A.alerts.filter(a=>!ty||a.type==ty).map(a=>`<tr><td class="l"><b>${a.coin}</b></td><td class="l">${a.type}</td><td class="l">${a.reason}</td><td class="l sub">${Object.entries(a.components).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>NM[k]+' '+f1(v)).join(' · ')}</td></tr>`).join('')||'<tr><td class="l">No active signals.</td></tr>');
- $('#src').innerHTML=Object.entries(G.sources).map(([k,v])=>`<div class="row"><span style="width:170px">${k}</span><b class="${v.ok?'':'bad'}">${v.ok?'OK':'MISSING'}</b><span class="sub">${new Date(v.fetched_at).toLocaleString()}</span></div>`).join('');
- $('#wts').innerHTML=Object.entries(G.weights).map(([k,v])=>`<div class="row"><span style="width:170px">${NM[k]}</span><b>${Math.round(v*100)}%</b></div>`).join('')}
+function rWhales(){$('#wn').textContent=`بزرگ‌ترین حساب‌های لیدربورد عمومی هایپرلیکوید؛ آدرس‌ها ناشناس‌اند و فقط پوزیشن‌های قابل مشاهده نمایش داده می‌شود. حساب‌های خوانده‌شده: ${fa(W.accounts,0)}`;
+ $('#wt').innerHTML='<tr><th class="l">ارز</th><th>خرید (دلار)</th><th>فروش (دلار)</th><th>سوگیری خالص</th><th style="min-width:140px">خرید / فروش</th><th>تعداد معامله‌گر</th></tr>'+W.coins.map(c=>{const t=c.long+c.short,b=100*(c.long-c.short)/t;return `<tr><td class="l"><b class="ltr">${c.sym}</b></td><td>${fa(c.long/1e6)}M</td><td>${fa(c.short/1e6)}M</td><td style="color:${b>=0?'#1fb26b':'#e5484d'}">${fa(b,0)}٪</td><td><div class="bar"><div style="width:${c.long/t*100}%;background:#1fb26b"></div><div style="flex:1;background:#e5484d"></div></div></td><td>${fa(c.n_long,0)} / ${fa(c.n_short,0)}</td></tr>`}).join('')}
+function rAnalytics(){const ty=$('#at').value;$('#al').innerHTML='<tr><th class="l">ارز</th><th class="l">سیگنال</th><th class="l">دلیل</th><th class="l">مؤلفه‌های اثرگذار</th></tr>'+(A.alerts.filter(a=>!ty||a.type==ty).map(a=>`<tr><td class="l"><b class="ltr">${a.coin}</b></td><td class="l">${TY[a.type]||a.type}</td><td class="l">${tr(a.reason)}</td><td class="l sub">${Object.entries(a.components).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>NM[k]+' '+fa(v)).join(' · ')}</td></tr>`).join('')||'<tr><td class="l">سیگنال فعالی وجود ندارد.</td></tr>');
+ $('#src').innerHTML=Object.entries(G.sources).map(([k,v])=>`<div class="row" style="margin:8px 0"><span style="width:190px">${SRC[k]||k}</span><b class="${v.ok?'':'bad'}">${v.ok?'فعال':'ناموجود'}</b><span class="sub">${new Date(v.fetched_at).toLocaleString('fa-IR')}</span></div>`).join('');
+ $('#wts').innerHTML=Object.entries(G.weights).map(([k,v])=>`<div class="row" style="margin:8px 0"><span style="width:150px">${NM[k]}</span><div class="bar" style="flex:1"><i style="width:${v*500}%"></i></div><b>${fa(v*100,0)}٪</b></div>`).join('')}
 function all(){rGlobal();rCoins();rWhales();rAnalytics();if(sel)pick(sel)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hide',t.id!=b.dataset.t))});
+document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.dock button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hide',t.id!=b.dataset.t));scrollTo({top:0})});
 [['b4h','4h'],['b1d','1d']].forEach(([id,v])=>$('#'+id).onclick=()=>{tf=v;$('#b4h').classList.toggle('on',v=='4h');$('#b1d').classList.toggle('on',v=='1d');all()});
 ['rng','price'].forEach(i=>$('#'+i).onchange=()=>{rGlobal();if(sel)pick(sel)});['q','sort','flt'].forEach(i=>$('#'+i).oninput=rCoins);$('#at').onchange=rAnalytics;
-(async()=>{try{[G,C,W,A,hg]=await Promise.all([j('global.json'),j('coins.json'),j('whales.json'),j('alerts.json'),j('hist/global.json')]);}catch(e){$('#msg').innerHTML='<div class="card">No data yet. In the repo: Actions → update → Run workflow.</div>';return}
- [...new Set(A.alerts.map(a=>a.type))].forEach(t=>$('#at').insertAdjacentHTML('beforeend',`<option>${t}</option>`));
- const age=(Date.now()-Date.parse(G.updated))/36e5;$('#upd').innerHTML=`updated ${new Date(G.updated).toLocaleString()}`+(age>9?' <b class="bad">STALE: not live data</b>':'');all()})();
+$('#dt0').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+(async()=>{try{[G,C,W,A,hg]=await Promise.all([j('global.json'),j('coins.json'),j('whales.json'),j('alerts.json'),j('hist/global.json')]);}catch(e){$('#msg').innerHTML='<div class="card">هنوز داده‌ای وجود ندارد. اجرای اول را در بخش Actions مخزن (update ← Run workflow) انجام دهید.</div>';return}
+ [...new Set(A.alerts.map(a=>a.type))].forEach(t=>$('#at').insertAdjacentHTML('beforeend',`<option value="${t}">${TY[t]||t}</option>`));
+ const age=(Date.now()-Date.parse(G.updated))/36e5;$('#upd').innerHTML=`آخرین به‌روزرسانی: ${new Date(G.updated).toLocaleString('fa-IR')}`+(age>9?' <b class="bad">داده قدیمی است و زنده نیست</b>':'');all()})();
 </script></body></html>
