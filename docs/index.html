@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Fear & Greed Intelligence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0b0f14;--p:#121923;--l:#1c2430;--t:#e6edf7;--m:#8795a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--l)}
+h1{font-size:17px;margin:0;flex:1;letter-spacing:.3px}
+button,select,input{background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:8px;padding:7px 11px;font:inherit}
+button{cursor:pointer}button.on{background:#25344a;border-color:#3b5174}
+nav{display:flex;gap:4px;padding:10px 18px;overflow:auto}main{padding:0 18px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px;margin-bottom:12px}
+.big{font-size:38px;font-weight:700;line-height:1}.sub{color:var(--m);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;border-bottom:1px solid var(--l);text-align:right;white-space:nowrap}
+th{color:var(--m);font-weight:500}th:first-child,td:first-child,td.l,th.l{text-align:left}
+tr.c:hover{background:#17202c;cursor:pointer}.wrap{overflow:auto;max-height:70vh}
+.bar{height:8px;border-radius:4px;background:var(--l);overflow:hidden;display:flex}.pill{padding:2px 8px;border-radius:99px;font-size:12px;color:#0b0f14}
+.bad{color:#e5484d}.hide{display:none}canvas{max-height:360px}
+@media(max-width:600px){.big{font-size:30px}}
+</style></head><body>
+<header><h1>Crypto Fear &amp; Greed Intelligence</h1>
+<div><button id="b4h" class="on">4H</button> <button id="b1d">1D</button></div>
+<select id="rng"><option value="7">7 days</option><option value="30">30 days</option><option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">1 year</option><option value="0">All history</option></select>
+<label class="sub"><input type="checkbox" id="price" checked> price</label><span id="upd" class="sub"></span></header>
+<nav><button data-t="g" class="on">Global Market</button><button data-t="c">Individual Coins</button><button data-t="w">Whale &amp; Smart Money</button><button data-t="a">Market Analytics</button></nav>
+<main id="msg"></main>
+<main id="g" class="tab"><div class="grid" id="cards"></div>
+<div class="card"><canvas id="gc"></canvas><div class="sub" id="gnote"></div></div>
+<div class="grid"><div class="card"><b>Component contribution to score</b><div id="gcon"></div></div><div class="card"><b>Comparison with other indices</b><div id="gcmp"></div></div></div></main>
+<main id="c" class="tab hide"><div class="row"><input id="q" placeholder="Search coin..."><select id="sort"><option value="rank">Market cap</option><option value="hi">Fear &amp; Greed: high to low</option><option value="lo">Fear &amp; Greed: low to high</option><option value="chg">Biggest index change</option><option value="gap">Smart money vs sentiment gap</option></select>
+<select id="flt"><option value="">All states</option><option>Extreme Fear</option><option>Fear</option><option>Neutral</option><option>Greed</option><option>Extreme Greed</option></select></div>
+<div id="det" class="card hide"><b id="dt"></b><div class="sub" id="dsub"></div><canvas id="cc"></canvas><div id="dcon"></div></div>
+<div class="card wrap"><table id="ct"></table></div></main>
+<main id="w" class="tab hide"><div class="card"><div class="sub" id="wn"></div></div><div class="card wrap"><table id="wt"></table></div></main>
+<main id="a" class="tab hide"><div class="row"><select id="at"><option value="">All alert types</option></select></div><div class="card wrap"><table id="al"></table></div>
+<div class="grid"><div class="card"><b>Data sources</b><div id="src"></div></div><div class="card"><b>Weights (config.json)</b><div id="wts"></div></div></div>
+<div class="sub">Signals are analytical probabilities, not predictions or financial advice. Missing data is excluded and weights are redistributed; see coverage/confidence.</div></main>
+<script>
+const $=s=>document.querySelector(s),COL=s=>s==null?'#586070':s<=25.5?'#e5484d':s<=46.5?'#f08a4b':s<=54.5?'#9aa4b2':s<=75.5?'#6cc070':'#1fb26b';
+const LAB=s=>s==null?'n/a':s<=25.5?'Extreme Fear':s<=46.5?'Fear':s<=54.5?'Neutral':s<=75.5?'Greed':'Extreme Greed';
+const NM={price:'Price behaviour',derivatives:'Derivatives & whales',onchain:'On-chain',flow:'Capital flow',sentiment:'Public sentiment',structure:'Market structure'};
+const f1=x=>x==null?'n/a':Number(x).toFixed(1),pill=s=>`<span class="pill" style="background:${COL(s)}">${LAB(s)}</span>`;
+let tf='4h',G,C,W,A,hg,gref={},cref={},sel=null;
+const zones={id:'zones',beforeDraw(c){const{ctx,chartArea:a,scales:{y}}=c;[[0,25,'#e5484d'],[25,46,'#f08a4b'],[46,54,'#9aa4b2'],[54,75,'#6cc070'],[75,100,'#1fb26b']].forEach(([lo,hi,col])=>{ctx.save();ctx.globalAlpha=.09;ctx.fillStyle=col;ctx.fillRect(a.left,y.getPixelForValue(hi),a.right-a.left,y.getPixelForValue(lo)-y.getPixelForValue(hi));ctx.restore()})}};
+async function j(p){const r=await fetch('data/'+p+'?t='+Date.now());if(!r.ok)throw new Error(p);return r.json()}
+function draw(id,rows,pi,ref){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0;rows=rows.filter(r=>r[0]>=cut);const sp=$('#price').checked;
+ const ds=[{label:'Index',data:rows.map(r=>({x:r[0]*1000,y:r[1]})),borderColor:'#e6edf7',borderWidth:2,tension:.2,yAxisID:'y',pointRadius:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointBackgroundColor:rows.map(r=>COL(r[1]))}];
+ if(sp)ds.push({label:'Price',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#5b8def',borderWidth:1.5,pointRadius:0,yAxisID:'y1'});
+ if(ref.c)ref.c.destroy();
+ ref.c=new Chart($('#'+id),{type:'line',data:{datasets:ds},options:{parsing:false,animation:{duration:200},interaction:{mode:'index',intersect:false},scales:{x:{type:'linear',ticks:{maxTicksLimit:8,callback:v=>new Date(v).toLocaleDateString()},grid:{color:'#1c2430'}},y:{min:0,max:100,grid:{color:'#1c2430'}},y1:{position:'right',display:sp,grid:{drawOnChartArea:false}}},plugins:{tooltip:{callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString(),label:c=>c.dataset.label+': '+f1(c.parsed.y)}}}},plugins:[zones]});}
+function contrib(o,el){const t=Object.values(o).reduce((a,b)=>a+b,0)||1;el.innerHTML=Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row" style="margin:6px 0"><span style="width:150px">${NM[k]||k}</span><div class="bar" style="flex:1"><div style="width:${v/t*100}%;background:#5b8def"></div></div><span>${f1(v)}</span></div>`).join('')}
+function rGlobal(){const g=G.tf[tf];if(!g){$('#cards').innerHTML='<div class="card">No data for this timeframe yet.</div>';return}
+ $('#cards').innerHTML=[['Composite score',g.score],['Market Sentiment',g.sent],['Market Health',g.health],['Smart Money Sentiment',g.smart]].map(([n,v],i)=>`<div class="card"><div class="sub">${n}</div><div class="big" style="color:${COL(v)}">${f1(v)}</div>${pill(v)}${i==0?`<div class="sub">coverage ${Math.round(g.coverage*100)}% · confidence ${g.conf}${g.conf=='low'?' (LOW)':''} · Δ ${g.change==null?'n/a':g.change}<br>breadth ${g.breadth}% up · ${g.alt_share}% alts beat BTC · BTC dom. ${f1(G.btc_dominance)}%</div>`:''}</div>`).join('');
+ contrib(g.contrib,$('#gcon'));const c=G.compare;
+ $('#gcmp').innerHTML=[['Alternative.me',c.alternative_me],['CoinMarketCap',c.coinmarketcap],['CoinGecko',c.coingecko]].map(([n,v])=>`<div class="row"><span style="width:130px">${n}</span><b>${v==null?'Missing data':f1(v)}</b>${v==null?'':`<span class="sub">gap ${(g.score-v>=0?'+':'')+f1(g.score-v)}</span>`}</div>`).join('')+'<div class="sub">Missing = no free public source or no API key configured.</div>';
+ const rows=(hg[tf]||[]);draw('gc',rows,5,gref);$('#gnote').textContent=rows.length?`History starts ${new Date(rows[0][0]*1000).toLocaleDateString()} (${rows.length} points; no backfill, real data only). Dots mark zone changes.`:'No history yet.'}
+function rCoins(){const q=$('#q').value.toLowerCase(),fl=$('#flt').value,s=$('#sort').value;
+ let L=C.coins.filter(c=>c.tf[tf]&&(!q||c.sym.toLowerCase().includes(q)||c.name.toLowerCase().includes(q))&&(!fl||c.tf[tf].label==fl));
+ const gap=c=>{const t=c.tf[tf];return t.smart==null||t.sent==null?-1:Math.abs(t.smart-t.sent)};
+ L.sort({rank:(a,b)=>a.rank-b.rank,hi:(a,b)=>b.tf[tf].score-a.tf[tf].score,lo:(a,b)=>a.tf[tf].score-b.tf[tf].score,chg:(a,b)=>Math.abs(b.tf[tf].change||0)-Math.abs(a.tf[tf].change||0),gap:(a,b)=>gap(b)-gap(a)}[s]);
+ $('#ct').innerHTML='<tr><th>#</th><th class="l">Coin</th><th>F&G</th><th class="l">State</th><th>Sentiment</th><th>Health</th><th>Smart $</th><th>Δ</th><th>Coverage</th></tr>'+L.map(c=>{const t=c.tf[tf];return `<tr class="c" data-id="${c.id}"><td>${c.rank}</td><td class="l"><b>${c.sym}</b> <span class="sub">${c.name}</span></td><td style="color:${COL(t.score)}"><b>${f1(t.score)}</b></td><td class="l">${pill(t.score)}</td><td>${f1(t.sent)}</td><td>${f1(t.health)}</td><td>${f1(t.smart)}</td><td>${t.change==null?'n/a':t.change}</td><td class="${t.conf=='low'?'bad':''}">${Math.round(t.coverage*100)}% ${t.conf}</td></tr>`}).join('');
+ document.querySelectorAll('tr.c').forEach(r=>r.onclick=()=>pick(r.dataset.id))}
+async function pick(id){sel=id;const c=C.coins.find(x=>x.id==id),t=c.tf[tf];if(!t)return;$('#det').classList.remove('hide');$('#dt').textContent=`${c.name} (${c.sym}) · ${tf.toUpperCase()}`;
+ $('#dsub').textContent=`Updated ${new Date(t.asof*1000).toLocaleString()} · missing: ${t.missing.map(m=>NM[m]).join(', ')||'none'}`+(c.deriv?` · funding ${(c.deriv.funding_apr*100).toFixed(0)}% APR · OI $${(c.deriv.oi_usd/1e6).toFixed(1)}M`:' · no perp data');
+ contrib(t.contrib,$('#dcon'));try{const h=await j('hist/c/'+id+'.json');draw('cc',h[tf]||[],2,cref)}catch(e){}scrollTo({top:$('#det').offsetTop-80,behavior:'smooth'})}
+function rWhales(){$('#wn').textContent=`${W.note} Accounts read: ${W.accounts}.`;
+ $('#wt').innerHTML='<tr><th class="l">Coin</th><th>Long $</th><th>Short $</th><th>Net bias</th><th class="l" style="width:160px">Long / Short</th><th>Traders L/S</th></tr>'+W.coins.map(c=>{const t=c.long+c.short,b=100*(c.long-c.short)/t;return `<tr><td class="l"><b>${c.sym}</b></td><td>${(c.long/1e6).toFixed(1)}M</td><td>${(c.short/1e6).toFixed(1)}M</td><td style="color:${b>=0?'#1fb26b':'#e5484d'}">${b.toFixed(0)}%</td><td><div class="bar"><div style="width:${c.long/t*100}%;background:#1fb26b"></div><div style="flex:1;background:#e5484d"></div></div></td><td>${c.n_long}/${c.n_short}</td></tr>`}).join('')}
+function rAnalytics(){const ty=$('#at').value;$('#al').innerHTML='<tr><th class="l">Coin</th><th class="l">Signal</th><th class="l">Reason</th><th class="l">Drivers</th></tr>'+(A.alerts.filter(a=>!ty||a.type==ty).map(a=>`<tr><td class="l"><b>${a.coin}</b></td><td class="l">${a.type}</td><td class="l">${a.reason}</td><td class="l sub">${Object.entries(a.components).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,v])=>NM[k]+' '+f1(v)).join(' · ')}</td></tr>`).join('')||'<tr><td class="l">No active signals.</td></tr>');
+ $('#src').innerHTML=Object.entries(G.sources).map(([k,v])=>`<div class="row"><span style="width:170px">${k}</span><b class="${v.ok?'':'bad'}">${v.ok?'OK':'MISSING'}</b><span class="sub">${new Date(v.fetched_at).toLocaleString()}</span></div>`).join('');
+ $('#wts').innerHTML=Object.entries(G.weights).map(([k,v])=>`<div class="row"><span style="width:170px">${NM[k]}</span><b>${Math.round(v*100)}%</b></div>`).join('')}
+function all(){rGlobal();rCoins();rWhales();rAnalytics();if(sel)pick(sel)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hide',t.id!=b.dataset.t))});
+[['b4h','4h'],['b1d','1d']].forEach(([id,v])=>$('#'+id).onclick=()=>{tf=v;$('#b4h').classList.toggle('on',v=='4h');$('#b1d').classList.toggle('on',v=='1d');all()});
+['rng','price'].forEach(i=>$('#'+i).onchange=()=>{rGlobal();if(sel)pick(sel)});['q','sort','flt'].forEach(i=>$('#'+i).oninput=rCoins);$('#at').onchange=rAnalytics;
+(async()=>{try{[G,C,W,A,hg]=await Promise.all([j('global.json'),j('coins.json'),j('whales.json'),j('alerts.json'),j('hist/global.json')]);}catch(e){$('#msg').innerHTML='<div class="card">No data yet. In the repo: Actions → update → Run workflow.</div>';return}
+ [...new Set(A.alerts.map(a=>a.type))].forEach(t=>$('#at').insertAdjacentHTML('beforeend',`<option>${t}</option>`));
+ const age=(Date.now()-Date.parse(G.updated))/36e5;$('#upd').innerHTML=`updated ${new Date(G.updated).toLocaleString()}`+(age>9?' <b class="bad">STALE: not live data</b>':'');all()})();
+</script></body></html>
