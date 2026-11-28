@@ -9,7 +9,7 @@
 body{margin:0;background:var(--bg);color:var(--t);font:14px/1.6 Vazirmatn,Tahoma,system-ui,sans-serif;padding:0 14px 120px}
 .top{display:flex;align-items:center;gap:12px;padding:18px 4px 6px;max-width:1100px;margin:auto}
 .top svg{width:46px;height:46px;flex:none}.brand{font-size:26px;font-weight:800;line-height:1.1}
-.brand small{display:block;font-size:12px;font-weight:400;color:var(--m)}.date{margin-inline-start:auto;text-align:left;color:var(--m);font-size:12px}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--m)}.date{margin-inline-start:auto;text-align:left;color:var(--m);font-size:12px;line-height:1.5;white-space:nowrap}
 .wrapx{max-width:1100px;margin:auto}
 .card{background:var(--card);border-radius:24px;box-shadow:9px 9px 20px var(--s1),-6px -6px 16px var(--s2);padding:16px;margin:14px 0}
 .inset{box-shadow:inset 4px 4px 9px var(--s1),inset -3px -3px 8px var(--s2)}
@@ -18,6 +18,8 @@ body{margin:0;background:var(--bg);color:var(--t);font:14px/1.6 Vazirmatn,Tahoma
 .chip,select,input{font:inherit;color:var(--m);background:var(--card);border:0;border-radius:14px;padding:8px 16px;box-shadow:4px 4px 9px var(--s1),-3px -3px 8px var(--s2)}
 .chip{cursor:pointer}.chip.on{color:#f0553f;font-weight:600;box-shadow:inset 3px 3px 7px var(--s1),inset -2px -2px 6px var(--s2)}
 input{color:var(--t);min-width:150px}select{color:var(--t)}
+.stat{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:14px;color:var(--m);font-size:12px;box-shadow:inset 3px 3px 7px var(--s1),inset -2px -2px 6px var(--s2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1fb26b;box-shadow:0 0 8px #1fb26b;flex:none}.dot.old{background:#e8333f;box-shadow:0 0 8px #e8333f}
 .hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}.hero>div{text-align:center}
 .lbl{color:var(--m);font-size:12px}.pill{display:inline-block;padding:1px 12px;border-radius:99px;font-size:12px;color:#17171a;font-weight:600}
 .gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
@@ -40,7 +42,7 @@ tr.c{cursor:pointer}tr.c:hover{background:#222226}.wrap{overflow:auto;max-height
 <div class="brand gt">شاخص<small>تحلیل ترس و طمع بازار ارزهای دیجیتال</small></div><div class="date" id="dt0"></div></div>
 <div class="wrapx"><div class="row" style="margin:12px 0"><button class="chip on" id="b4h">۴ ساعته</button><button class="chip" id="b1d">روزانه</button>
 <select id="rng"><option value="7">۷ روز</option><option value="30">۳۰ روز</option><option value="90" selected>۹۰ روز</option><option value="180">۱۸۰ روز</option><option value="365">یک سال</option><option value="0">کل تاریخچه</option></select>
-<label class="sub"><input type="checkbox" id="price" checked style="min-width:0"> نمایش قیمت</label><span id="upd" class="sub"></span></div>
+<span id="upd" class="stat hide"></span></div>
 <div id="msg"></div>
 <section id="g" class="tab"><div class="card hero" id="hero"></div><div class="grid" id="mini"></div>
 <div class="card"><div class="ch"><b>روند شاخص ترس و طمع</b><span class="sub" id="gcount"></span></div>
@@ -79,17 +81,17 @@ const zones={id:'zones',beforeDraw(c){const{ctx,chartArea:a,scales:{y}}=c;[[0,25
 const grad=(c,area)=>{const{ctx,chartArea:r}=c;if(!r)return'#f6a21e';const g=ctx.createLinearGradient(0,r.bottom,0,r.top);if(area){g.addColorStop(0,'rgba(232,51,63,0)');g.addColorStop(1,'rgba(246,162,30,.30)')}else{g.addColorStop(0,'#e8333f');g.addColorStop(.45,'#f6a21e');g.addColorStop(1,'#1fb26b')}return g};
 const pf=v=>v>=1000?fa(v/1000,0)+' هزار':fa(v,v<1?4:2);
 async function j(p){const r=await fetch('data/'+p+'?t='+Date.now());if(!r.ok)throw new Error(p);return r.json()}
-function draw(id,rows,pi,ref){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0;rows=rows.filter(r=>r[0]>=cut);const sp=$('#price').checked,n=rows.length;
+function draw(id,rows,pi,ref){const days=+$('#rng').value,cut=days?Date.now()/1000-days*86400:0;rows=rows.filter(r=>r[0]>=cut);const n=rows.length;
  const e=$('#'+id+'e');if(e){e.classList.toggle('hide',n>1);e.textContent=n==0?'هنوز داده‌ای ثبت نشده':`تاکنون ${fa(n,0)} نقطه ثبت شده؛ با هر به‌روزرسانی نمودار کامل‌تر می‌شود`}
  const ds=[{label:'شاخص',data:rows.map(r=>({x:r[0]*1000,y:r[1]})),borderColor:c=>grad(c.chart),backgroundColor:c=>grad(c.chart,1),fill:'start',borderWidth:3,tension:.35,yAxisID:'y',
-  pointRadius:n<=40?5:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointHoverRadius:7,pointBackgroundColor:rows.map(r=>COL(r[1])),pointBorderColor:'#1c1c1f',pointBorderWidth:2}];
- if(sp)ds.push({label:'قیمت',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#7d8bff',borderDash:[5,4],borderWidth:1.6,pointRadius:n<=40?2:0,yAxisID:'y1',fill:false});
+  pointRadius:n<=40?5:rows.map((r,i)=>i&&LAB(r[1])!==LAB(rows[i-1][1])?4:0),pointHoverRadius:7,pointBackgroundColor:rows.map(r=>COL(r[1])),pointBorderColor:'#1c1c1f',pointBorderWidth:2},
+  {label:'قیمت',data:rows.map(r=>({x:r[0]*1000,y:r[pi]})),borderColor:'#7d8bff',borderDash:[5,4],borderWidth:1.6,pointRadius:n<=40?2:0,yAxisID:'y1',fill:false}];
  const x0=n?rows[0][0]*1000:Date.now(),span=n>1?rows[n-1][0]*1000-x0:0,xs=n<2?{min:x0-432e5,max:x0+432e5}:{};
  if(ref.c)ref.c.destroy();
  ref.c=new Chart($('#'+id),{type:'line',data:{datasets:ds},options:{parsing:false,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},
   scales:{x:{type:'linear',...xs,ticks:{maxTicksLimit:5,callback:v=>new Date(v).toLocaleString('fa-IR',span<3*864e5?{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}:{month:'short',day:'numeric'})},grid:{display:false},border:{display:false}},
    y:{min:0,max:100,ticks:{stepSize:25,callback:v=>fa(v,0)},grid:{color:'#26262a'},border:{display:false}},
-   y1:{position:'right',display:sp,ticks:{callback:pf},grid:{drawOnChartArea:false},border:{display:false}}},
+   y1:{position:'right',ticks:{callback:pf},grid:{drawOnChartArea:false},border:{display:false}}},
   plugins:{legend:{display:false},tooltip:{rtl:true,backgroundColor:'#111113',borderColor:'#2f2f33',borderWidth:1,padding:10,cornerRadius:12,titleColor:'#ececf1',bodyColor:'#ececf1',displayColors:false,
    callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString('fa-IR'),label:c=>c.datasetIndex==0?`شاخص: ${fa(c.parsed.y)} (${LAB(c.parsed.y)})`:`قیمت: ${pf(c.parsed.y)} دلار`}}}},plugins:[zones]});
  return n}
@@ -101,7 +103,7 @@ function rGlobal(){const g=G.tf[tf];if(!g){$('#hero').innerHTML='برای این
  $('#mini').innerHTML=[['احساسات بازار',g.sent],['سلامت بازار',g.health],['احساسات اسمارت‌مانی',g.smart]].map(([n,v])=>`<div class="card" style="text-align:center"><div class="lbl">${n}</div>${gauge(v,110,12,30)}<div>${pill(v)}</div></div>`).join('');
  contrib(g.contrib,$('#gcon'));const c=G.compare;
  $('#gcmp').innerHTML=[['آلترنتیو',c.alternative_me],['کوین‌مارکت‌کپ',c.coinmarketcap],['کوین‌گکو',c.coingecko]].map(([n,v])=>`<div class="row" style="margin:10px 0"><span style="width:110px">${n}</span><b>${v==null?'داده ناموجود':fa(v)}</b>${v==null?'':`<span class="sub">اختلاف ${fa(g.score-v)}</span>`}</div>`).join('')+'<div class="sub">ناموجود یعنی منبع رایگان عمومی یا کلید API وجود ندارد.</div>';
- const rows=hg[tf]||[],n=draw('gc',rows,5,gref);rHist();$('#gcount').textContent=rows.length?`${fa(rows.length,0)} نقطه از ${new Date(rows[0][0]*1000).toLocaleDateString('fa-IR')}`:'';
+ const rows=hg[tf]||[];draw('gc',rows,5,gref);rHist();$('#gcount').textContent=rows.length?`${fa(rows.length,0)} نقطه از ${new Date(rows[0][0]*1000).toLocaleDateString('fa-IR')}`:'';
  $('#gnote').textContent='فقط داده‌ی واقعی نمایش داده می‌شود و تاریخچه بازسازی نشده است. نقطه‌های بزرگ‌تر تغییر ناحیه را نشان می‌دهند.'}
 function rCoins(){const q=$('#q').value.toLowerCase(),fl=$('#flt').value,s=$('#sort').value;
  let L=C.coins.filter(c=>c.tf[tf]&&(!q||c.sym.toLowerCase().includes(q)||c.name.toLowerCase().includes(q))&&(!fl||c.tf[tf].label==fl));
@@ -120,9 +122,10 @@ function rAnalytics(){const ty=$('#at').value;$('#al').innerHTML='<tr><th class=
 function all(){rGlobal();rCoins();rWhales();rAnalytics();if(sel)pick(sel)}
 document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.dock button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('hide',t.id!=b.dataset.t));scrollTo({top:0})});
 [['b4h','4h'],['b1d','1d']].forEach(([id,v])=>$('#'+id).onclick=()=>{tf=v;$('#b4h').classList.toggle('on',v=='4h');$('#b1d').classList.toggle('on',v=='1d');all()});
-['rng','price'].forEach(i=>$('#'+i).onchange=()=>{rGlobal();if(sel)pick(sel)});['q','sort','flt'].forEach(i=>$('#'+i).oninput=rCoins);$('#at').onchange=rAnalytics;
-$('#dt0').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('#rng').onchange=()=>{rGlobal();if(sel)pick(sel)};['q','sort','flt'].forEach(i=>$('#'+i).oninput=rCoins);$('#at').onchange=rAnalytics;
+{const d=new Date();$('#dt0').innerHTML=d.toLocaleDateString('fa-IR',{weekday:'long'})+'<br>'+d.toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'})}
 (async()=>{try{[G,C,W,A,hg]=await Promise.all([j('global.json'),j('coins.json'),j('whales.json'),j('alerts.json'),j('hist/global.json')]);}catch(e){$('#msg').innerHTML='<div class="card">هنوز داده‌ای وجود ندارد. اجرای اول را در بخش Actions مخزن (update ← Run workflow) انجام دهید.</div>';return}
  [...new Set(A.alerts.map(a=>a.type))].forEach(t=>$('#at').insertAdjacentHTML('beforeend',`<option value="${t}">${TY[t]||t}</option>`));
- const age=(Date.now()-Date.parse(G.updated))/36e5;$('#upd').innerHTML=`آخرین به‌روزرسانی: ${new Date(G.updated).toLocaleString('fa-IR')}`+(age>9?' <b class="bad">داده قدیمی است و زنده نیست</b>':'');all()})();
+ const age=(Date.now()-Date.parse(G.updated))/36e5,u=new Date(G.updated);$('#upd').classList.remove('hide');
+ $('#upd').innerHTML=`<i class="dot${age>9?' old':''}"></i><span>${age>9?'قدیمی، زنده نیست':'به‌روز'} · ${u.toLocaleDateString('fa-IR',{day:'numeric',month:'long'})} ${u.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}</span>`;all()})();
 </script></body></html>
