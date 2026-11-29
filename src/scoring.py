@@ -41,15 +41,19 @@ def features(k, tf, cfg):
             "volume": 50 + s * (lin(vol_ratio, 0.5, 2.0) - 50)}
 
 
-def combine(groups, weights):
-    """Weighted mean over available groups only (weights are redistributed). None if nothing available."""
+def combine(groups, weights, comp=None):
+    """Weighted mean over available groups only (weights are redistributed among them).
+    coverage = weight actually backed by data / total weight, where comp[g] (0..1) is the share of the
+    group's expected metrics that exist. A group with 1 of 6 metrics therefore adds only 1/6 of its weight."""
+    comp = comp or {}
     avail = {g: v for g, v in groups.items() if v is not None}
     tw = sum(weights[g] for g in avail)
     if not avail or tw == 0:
         return None
+    cov = sum(weights[g] * min(1.0, comp.get(g, 1.0)) for g in avail) / sum(weights[g] for g in groups)
     return {"score": round(sum(weights[g] * v for g, v in avail.items()) / tw, 1),
             "contrib": {g: round(weights[g] / tw * v, 2) for g, v in avail.items()},
-            "coverage": round(tw / sum(weights[g] for g in groups), 2),
+            "coverage": round(cov, 2),
             "missing": [g for g, v in groups.items() if v is None]}
 
 
@@ -59,4 +63,4 @@ def label(s):
 
 
 def confidence(cov):
-    return "high" if cov >= 0.75 else "medium" if cov >= 0.5 else "low"
+    return "high" if cov >= 0.8 else "medium" if cov >= 0.5 else "low"
