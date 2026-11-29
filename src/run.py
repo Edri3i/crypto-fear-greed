@@ -255,10 +255,10 @@ def main():
     jdump(os.path.join(OUT, "alerts.json"), {"updated": upd, "alerts": alerts[:300]})
     jdump(os.path.join(OUT, "coins.json"), {"updated": upd, "coins": list(out.values())})
     jdump(os.path.join(OUT, "global.json"), {"updated": upd, **glob_, "btc_dominance": dom, "weights": W,
-          "compare": {"alternative_me": alt, "coinmarketcap": cmc, "coingecko": None}, "sources": S.STATUS})
+          "compare": {"alternative_me": alt, "coinmarketcap": cmc, "coingecko": S.CG_FNG}, "sources": S.STATUS})
     jdump(os.path.join(OUT, "state.json"), {"oi": new_oi})
     write_raw(upd)
-    print("ok", len(coins), "coins;", "sources:", {k: v["ok"] for k, v in S.STATUS.items()})
+    print("ok", len(coins), "coins;", "sources:", {k: v["ok"] for k, v in S.STATUS.items()}, "| coingecko F&G:", S.CG_FNG)
 
     # ---- backtest: refreshed about once a day; failure never blocks the live update ----
     bp = os.path.join(OUT, "backtest.json")
