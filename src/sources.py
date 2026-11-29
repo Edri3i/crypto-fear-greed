@@ -5,8 +5,9 @@ import requests
 from concurrent.futures import ThreadPoolExecutor
 
 S = requests.Session()
-S.headers["User-Agent"] = "fg-platform/0.2"
+S.headers["User-Agent"] = "fg-platform/0.3"
 STATUS, RAW = {}, {}
+CG_FNG = None  # CoinGecko's own Fear & Greed value (current value only; history is a paid endpoint)
 CG = "https://api.coingecko.com/api/v3"
 HL = "https://api.hyperliquid.xyz/info"
 OKX = "https://www.okx.com/api/v5"
@@ -41,10 +42,16 @@ def _req(method, url, retries=3, **kw):
     return None
 
 
+def cg_headers():
+    """Optional free CoinGecko Demo key (env CG_API_KEY) raises the rate limit; works without it too."""
+    k = os.environ.get("CG_API_KEY")
+    return {"x-cg-demo-api-key": k} if k else {}
+
+
 def top_coins(n):
     out = []
     for p in (1, 2):
-        d = _req("GET", CG + "/coins/markets", params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": p})
+        d = _req("GET", CG + "/coins/markets", headers=cg_headers(), params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": p})
         if not d:
             break
         out += d
@@ -56,13 +63,19 @@ def top_coins(n):
 
 
 def btc_dominance():
-    d = _req("GET", CG + "/global")
+    """/global gives BTC dominance and (since late 2026) CoinGecko's Fear & Greed value on all plans."""
+    global CG_FNG
+    d = _req("GET", CG + "/global", headers=cg_headers())
     try:
         v = d["data"]["market_cap_percentage"]["btc"]
     except Exception:
         v = None
+    try:
+        CG_FNG = float(d["data"]["fear_and_greed_index"]["value"])
+    except Exception:
+        CG_FNG = None
     mark("coingecko_global", v is not None)
-    keep("coingecko_global", {"btc_dominance": v} if v is not None else None)
+    keep("coingecko_global", {"btc_dominance": v, "fear_and_greed": CG_FNG} if v is not None else None)
     return v
 
 
