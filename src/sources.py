@@ -5,10 +5,11 @@ import requests
 from concurrent.futures import ThreadPoolExecutor
 
 S = requests.Session()
-S.headers["User-Agent"] = "fg-platform/0.3"
+S.headers["User-Agent"] = "fg-platform/0.4"
 STATUS, RAW = {}, {}
 CG_FNG = None  # CoinGecko's own Fear & Greed value (current value only; history is a paid endpoint)
 CG = "https://api.coingecko.com/api/v3"
+CMC_PUB = "https://pro-api.coinmarketcap.com/public-api"  # keyless CoinMarketCap route
 HL = "https://api.hyperliquid.xyz/info"
 OKX = "https://www.okx.com/api/v5"
 DER = "https://www.deribit.com/api/v2/public"
@@ -161,11 +162,12 @@ def fng_history():
 
 
 def fng_cmc():
-    key = os.environ.get("CMC_API_KEY")
-    if not key:
-        mark("cmc_fng", False)
-        return None
-    d = _req("GET", "https://pro-api.coinmarketcap.com/v3/fear-and-greed/latest", headers={"X-CMC_PRO_API_KEY": key})
+    """CoinMarketCap Fear & Greed. Works keyless (/public-api); a key (env CMC_API_KEY) is optional."""
+    key, d = os.environ.get("CMC_API_KEY"), None
+    if key:
+        d = _req("GET", "https://pro-api.coinmarketcap.com/v3/fear-and-greed/latest", retries=2, headers={"X-CMC_PRO_API_KEY": key})
+    if not d:
+        d = _req("GET", CMC_PUB + "/v3/fear-and-greed/latest", retries=2)
     try:
         v = float(d["data"]["value"])
     except Exception:
@@ -173,6 +175,32 @@ def fng_cmc():
     mark("cmc_fng", v is not None)
     keep("cmc_fng", {"value": v} if v is not None else None)
     return v
+
+
+def fng_cmc_history():
+    """CoinMarketCap Fear & Greed daily history {YYYY-MM-DD: value}, keyless (used only for backtest comparison)."""
+    out = {}
+    for start in (1, 501, 1001):
+        d = _req("GET", CMC_PUB + "/v3/fear-and-greed/historical", retries=2, params={"start": start, "limit": 500})
+        try:
+            rows = d["data"]
+        except Exception:
+            rows = None
+        if not rows:
+            break
+        for x in rows:
+            try:
+                ts = x["timestamp"]
+                try:
+                    day = dt.datetime.utcfromtimestamp(int(ts)).strftime("%Y-%m-%d")
+                except Exception:
+                    day = str(ts)[:10]
+                out[day] = float(x["value"])
+            except Exception:
+                pass
+        if len(rows) < 500:
+            break
+    return out or None
 
 
 # ---------- OKX public (no key): contract sizes, long/short account ratio, liquidations ----------
