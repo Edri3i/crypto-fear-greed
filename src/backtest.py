@@ -135,12 +135,15 @@ def run(syms, cfg):
     out["weights"] = {"split_date": day(cut), "live": {"train": r4(live_tr), "test": r4(live_te)},
                       "best": {"w": {k: round(a / 4, 2) for a, k in zip(best, COMPS)} if best else None, "train": r4(bic), "test": r4(bt),
                                "stable": bool(bt is not None and bic * bt > 0 and abs(bt) >= 0.5 * abs(bic))}}
-    alt = S.fng_history()
-    out["vs_alt"] = None
-    if alt:
-        br = [r for r in rows if r["sym"] == "BTC" and day(r["ts"]) in alt]
+    # comparison with other published Fear & Greed indices (BTC only, same days), each on its own overlap
+    out["vs_alt"] = {}
+    btc_rows = [r for r in rows if r["sym"] == "BTC"]
+    for key, hist in (("alt", S.fng_history()), ("cmc", S.fng_cmc_history())):
+        if not hist:
+            continue
+        br = [r for r in btc_rows if day(r["ts"]) in hist]
         if len(br) > 100:
-            out["vs_alt"] = {"n": len(br), "ours": {str(h): r4(_ic(br, lambda r: r["s"], h)) for h in H},
-                             "alt": {str(h): r4(_ic(br, lambda r: alt[day(r["ts"])], h)) for h in H}}
-    out["missing"] = ["coingecko_fng_history", "cmc_fng_history", "derivatives_history", "onchain_history"]
+            out["vs_alt"][key] = {"n": len(br), "ours": {str(h): r4(_ic(br, lambda r: r["s"], h)) for h in H},
+                                  "idx": {str(h): r4(_ic(br, lambda r: hist[day(r["ts"])], h)) for h in H}}
+    out["missing"] = ["coingecko_fng_history (paid plan only)", "derivatives_history", "onchain_history"]
     return out
