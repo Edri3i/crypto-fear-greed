@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
 
-                // intent:// links (used for the TradingView app): open the app, or fall back to the web page
+                // intent:// links: open the target app, else its main screen, else the fallback web page
                 if (scheme.equals("intent")) {
                     try {
                         Intent it = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
                             startActivity(it);
                         } catch (ActivityNotFoundException e) {
                             String fb = it.getStringExtra("browser_fallback_url");
-                            if (fb != null) openExternal(Uri.parse(fb));
+                            if (!openAppHome(it.getPackage()) && fb != null) openExternal(Uri.parse(fb));
                         }
                     } catch (Exception e) {
                         // ignore malformed link
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
                 if (!(scheme.equals("http") || scheme.equals("https")) || host.equals(HOST)) {
                     return false;
                 }
-                // plain TradingView links: try the TradingView app first
+                // TradingView links: app with the chart link, else the app's home screen (the page already copied the symbol), else browser
                 if (host.equals("tradingview.com") || host.endsWith(".tradingview.com")) {
                     Intent it = new Intent(Intent.ACTION_VIEW, u);
                     it.setPackage(TV_PKG);
@@ -67,7 +67,7 @@ public class MainActivity extends Activity {
                         startActivity(it);
                         return true;
                     } catch (ActivityNotFoundException e) {
-                        // app not installed: open in the browser
+                        if (openAppHome(TV_PKG)) return true;
                     }
                 }
                 openExternal(u);
@@ -88,6 +88,18 @@ public class MainActivity extends Activity {
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl(URL);
+        }
+    }
+
+    private boolean openAppHome(String pkg) {
+        if (pkg == null) return false;
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch == null) return false;
+            startActivity(launch);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
