@@ -96,7 +96,7 @@ def main():
     for r in raw:
         s = r["symbol"].upper()
         coins.append({"id": r["id"], "sym": s, "name": r["name"], "rank": r["market_cap_rank"], "mcap": r["market_cap"] or 0,
-                      "price": r["current_price"], "dup": s in seen})
+                      "price": r["current_price"], "img": r.get("image"), "dup": s in seen})
         seen.add(s)
     jobs = [(c, tf) for c in coins if not c["dup"] for tf in TFS]
     with ThreadPoolExecutor(8) as ex:
@@ -134,7 +134,7 @@ def main():
         apr = h["funding"] * 24 * 365
         deriv[c["id"]] = {"funding_apr": round(apr, 4), "oi_usd": round(h["oi_usd"]), "oi_chg": None if chg is None else round(chg, 4), "fscore": sc.lin(apr, -0.3, 0.5)}
 
-    out = {c["id"]: {k: c[k] for k in ("id", "sym", "name", "rank", "mcap", "price")} | {"tf": {}, "deriv": None, "whale": None} for c in coins}
+    out = {c["id"]: {k: c[k] for k in ("id", "sym", "name", "rank", "mcap", "price", "img")} | {"tf": {}, "deriv": None, "whale": None} for c in coins}
     for c in coins:
         if c["id"] in deriv:
             out[c["id"]]["deriv"] = {k: v for k, v in deriv[c["id"]].items() if k != "fscore"}
