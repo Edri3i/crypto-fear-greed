@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
 
-                // intent:// links: open the target app, else its main screen, else the fallback web page
+                // intent:// links: try the target app, then hand the fallback web link to Android like a browser would
                 if (scheme.equals("intent")) {
                     try {
                         Intent it = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
@@ -48,7 +48,8 @@ public class MainActivity extends Activity {
                             startActivity(it);
                         } catch (ActivityNotFoundException e) {
                             String fb = it.getStringExtra("browser_fallback_url");
-                            if (!openAppHome(it.getPackage()) && fb != null) openExternal(Uri.parse(fb));
+                            if (fb != null) openWeb(Uri.parse(fb));
+                            else openAppHome(it.getPackage());
                         }
                     } catch (Exception e) {
                         // ignore malformed link
@@ -59,18 +60,19 @@ public class MainActivity extends Activity {
                 if (!(scheme.equals("http") || scheme.equals("https")) || host.equals(HOST)) {
                     return false;
                 }
-                // TradingView links: app with the chart link, else the app's home screen (the page already copied the symbol), else browser
+                // TradingView links (same plain https link the Nabz Bazar tool uses): force the app first
                 if (host.equals("tradingview.com") || host.endsWith(".tradingview.com")) {
                     Intent it = new Intent(Intent.ACTION_VIEW, u);
+                    it.addCategory(Intent.CATEGORY_BROWSABLE);
                     it.setPackage(TV_PKG);
                     try {
                         startActivity(it);
                         return true;
                     } catch (ActivityNotFoundException e) {
-                        if (openAppHome(TV_PKG)) return true;
+                        // fall through to the normal web-link handling below
                     }
                 }
-                openExternal(u);
+                openWeb(u);
                 return true;
             }
 
@@ -91,6 +93,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * Opens a web link the way a browser does: ACTION_VIEW + BROWSABLE makes Android treat it as a "web intent",
+     * so an app that is verified for the domain (for example TradingView) opens it instead of the default browser.
+     * Without the BROWSABLE category Android just opens the default browser.
+     */
+    private void openWeb(Uri u) {
+        try {
+            Intent it = new Intent(Intent.ACTION_VIEW, u);
+            it.addCategory(Intent.CATEGORY_BROWSABLE);
+            startActivity(it);
+        } catch (Exception e) {
+            // no app can handle it
+        }
+    }
+
     private boolean openAppHome(String pkg) {
         if (pkg == null) return false;
         try {
@@ -100,14 +117,6 @@ public class MainActivity extends Activity {
             return true;
         } catch (Exception e) {
             return false;
-        }
-    }
-
-    private void openExternal(Uri u) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, u));
-        } catch (Exception e) {
-            // no app can handle it
         }
     }
 
