@@ -1,6 +1,7 @@
 package app.shakhes;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -14,6 +15,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final String URL = "https://edri3i.github.io/crypto-fear-greed/";
     private static final String HOST = "edri3i.github.io";
+    private static final String TV_PKG = "com.tradingview.tradingviewapp";
     private WebView web;
 
     @Override
@@ -29,22 +31,47 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         web.setWebViewClient(new WebViewClient() {
-            // Links to other sites (for example TradingView charts) open outside the app,
-            // so Android can hand them to the TradingView app if it is installed.
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
+
+                // intent:// links (used for the TradingView app): open the app, or fall back to the web page
+                if (scheme.equals("intent")) {
+                    try {
+                        Intent it = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
+                        it.addCategory(Intent.CATEGORY_BROWSABLE);
+                        it.setComponent(null);
+                        it.setSelector(null);
+                        try {
+                            startActivity(it);
+                        } catch (ActivityNotFoundException e) {
+                            String fb = it.getStringExtra("browser_fallback_url");
+                            if (fb != null) openExternal(Uri.parse(fb));
+                        }
+                    } catch (Exception e) {
+                        // ignore malformed link
+                    }
+                    return true;
+                }
+
                 if (!(scheme.equals("http") || scheme.equals("https")) || host.equals(HOST)) {
                     return false;
                 }
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, u));
-                    return true;
-                } catch (Exception e) {
-                    return false;
+                // plain TradingView links: try the TradingView app first
+                if (host.equals("tradingview.com") || host.endsWith(".tradingview.com")) {
+                    Intent it = new Intent(Intent.ACTION_VIEW, u);
+                    it.setPackage(TV_PKG);
+                    try {
+                        startActivity(it);
+                        return true;
+                    } catch (ActivityNotFoundException e) {
+                        // app not installed: open in the browser
+                    }
                 }
+                openExternal(u);
+                return true;
             }
 
             @Override
@@ -61,6 +88,14 @@ public class MainActivity extends Activity {
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl(URL);
+        }
+    }
+
+    private void openExternal(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (Exception e) {
+            // no app can handle it
         }
     }
 
