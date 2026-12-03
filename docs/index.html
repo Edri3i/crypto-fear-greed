@@ -105,14 +105,17 @@ const RS=[[/^Annualised funding (-?\d+)%: crowded longs/,m=>`فاندینگ سا
 const tr=s=>{for(const[r,f]of RS){const m=s.match(r);if(m)return f(m)}return s};
 const pill=s=>`<span class="pill" style="background:${COL(s)}">${LAB(s)}</span>`;
 const TVI='<svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M14 5h6v6"/></svg>';
-/* لینک نمودار: در اندروید به‌صورت intent برای اپ TradingView (اگر نصب نباشد، سایت باز می‌شود)؛ در بقیه‌ی دستگاه‌ها لینک عادی */
-const tvu=sym=>{const s=encodeURIComponent('BINANCE:'+sym+'USDT'),web='https://www.tradingview.com/chart/?symbol='+s;return /Android/i.test(navigator.userAgent)?`intent://www.tradingview.com/chart/?symbol=${s}#Intent;scheme=https;package=com.tradingview.tradingviewapp;S.browser_fallback_url=${encodeURIComponent(web)};end`:web};
+/* لینک نمودار: همان لینک ساده‌ی https که ابزار نبض‌بازار استفاده می‌کند. در اپ اندروید، لینک از طریق SHK به خود اندروید داده می‌شود */
+const tvu=sym=>'https://www.tradingview.com/chart/?symbol='+encodeURIComponent('BINANCE:'+sym+'USDT');
 /* لوگوی ارز: اگر تصویر نیامد، حرف اول نماد دیده می‌شود */
 let IMI={},IMS={};
 const ic=(sym,img)=>`<span class="ic">${img?`<img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${String(sym||'?')[0]}</span>`;
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3500)};
-/* هنگام باز شدن نمودار، نماد کپی می‌شود تا اگر اپ نمودار دیگری نشان داد، در جست‌وجوی TradingView بچسبانید */
-document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!/tradingview/.test(a.href))return;const m=a.href.match(/symbol=([^&#;]+)/);if(!m)return;let s;try{s=decodeURIComponent(m[1])}catch(_){return}try{navigator.clipboard&&navigator.clipboard.writeText(s).catch(()=>{})}catch(_){}toast('نماد '+s+' کپی شد')},true);
+/* باز کردن نمودار TradingView: در اپ شاخص (اندروید) لینک به SHK داده می‌شود و اندروید آن را مثل نبض‌بازار با اپ TradingView باز می‌کند؛ در مرورگر لینک عادی باز می‌شود. نماد کپی هم می‌شود تا اگر اپ نماد را نادیده گرفت، در جست‌وجو بچسبانید */
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!/tradingview\.com\/chart/.test(a.href))return;const m=a.href.match(/symbol=([^&#;]+)/);let s='';try{s=m?decodeURIComponent(m[1]):''}catch(_){}
+ if(window.SHK){e.preventDefault();e.stopPropagation();try{if(s)SHK.copy(s)}catch(_){}try{SHK.openExternal(a.href)}catch(_){}}
+ else if(s){try{navigator.clipboard&&navigator.clipboard.writeText(s).catch(()=>{})}catch(_){}}
+ if(s)toast('نماد '+s+' کپی شد')},true);
 let tf='4h',G,C,W,A,BT,hg,gref={},cref={},sel=null,gid=0;
 Chart.defaults.font.family='Vazirmatn,Tahoma';Chart.defaults.color='#8c8c96';
 function enhance(sel){const b=document.createElement('button');b.type='button';b.className='ddb';b.innerHTML='<span></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>';
