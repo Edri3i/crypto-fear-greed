@@ -1,9 +1,12 @@
 package app.shakhes;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceError;
@@ -12,68 +15,47 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+/**
+ * Shell of the Shakhes app, built the same way as the Nabz Bazar app:
+ * a WebView, a JavaScript bridge ("SHK") and external links opened with a plain ACTION_VIEW intent.
+ */
 public class MainActivity extends Activity {
     private static final String URL = "https://edri3i.github.io/crypto-fear-greed/";
     private static final String HOST = "edri3i.github.io";
-    private static final String TV_PKG = "com.tradingview.tradingviewapp";
     private WebView web;
+    private Bridge bridge;
+    private ConnectivityManager.NetworkCallback netCb;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(Color.parseColor("#1C1C1F"));
+        getWindow().setNavigationBarColor(Color.parseColor("#1C1C1F"));
+
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#232326"));
-        setContentView(web);
-
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
 
+        bridge = new Bridge(this);
+        web.addJavascriptInterface(bridge, "SHK");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                String scheme = u.getScheme() == null ? "" : u.getScheme();
+                String sc = u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
-
-                // intent:// links: try the target app, then hand the fallback web link to Android like a browser would
-                if (scheme.equals("intent")) {
-                    try {
-                        Intent it = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
-                        it.addCategory(Intent.CATEGORY_BROWSABLE);
-                        it.setComponent(null);
-                        it.setSelector(null);
-                        try {
-                            startActivity(it);
-                        } catch (ActivityNotFoundException e) {
-                            String fb = it.getStringExtra("browser_fallback_url");
-                            if (fb != null) openWeb(Uri.parse(fb));
-                            else openAppHome(it.getPackage());
-                        }
-                    } catch (Exception e) {
-                        // ignore malformed link
-                    }
+                if (("http".equals(sc) || "https".equals(sc)) && !host.equals(HOST)) {
+                    openExternal(u.toString());
                     return true;
                 }
-
-                if (!(scheme.equals("http") || scheme.equals("https")) || host.equals(HOST)) {
-                    return false;
-                }
-                // TradingView links (same plain https link the Nabz Bazar tool uses): force the app first
-                if (host.equals("tradingview.com") || host.endsWith(".tradingview.com")) {
-                    Intent it = new Intent(Intent.ACTION_VIEW, u);
-                    it.addCategory(Intent.CATEGORY_BROWSABLE);
-                    it.setPackage(TV_PKG);
-                    try {
-                        startActivity(it);
-                        return true;
-                    } catch (ActivityNotFoundException e) {
-                        // fall through to the normal web-link handling below
-                    }
-                }
-                openWeb(u);
-                return true;
+                return false;
             }
 
             @Override
@@ -85,38 +67,62 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        setContentView(web);
 
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl(URL);
         }
+        watchNetwork();
     }
 
-    /**
-     * Opens a web link the way a browser does: ACTION_VIEW + BROWSABLE makes Android treat it as a "web intent",
-     * so an app that is verified for the domain (for example TradingView) opens it instead of the default browser.
-     * Without the BROWSABLE category Android just opens the default browser.
-     */
-    private void openWeb(Uri u) {
+    /** Opens a link with a plain ACTION_VIEW intent, exactly as the Nabz Bazar app does. */
+    void openExternal(String url) {
+        if (url == null || !url.matches("(?i)^https?://.*")) return;
+        runOnUiThread(() -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    private void js(String code) {
+        if (web == null) return;
+        web.post(() -> {
+            if (web != null) web.evaluateJavascript(code, null);
+        });
+    }
+
+    private String netState() {
         try {
-            Intent it = new Intent(Intent.ACTION_VIEW, u);
-            it.addCategory(Intent.CATEGORY_BROWSABLE);
-            startActivity(it);
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            Network n = cm.getActiveNetwork();
+            NetworkCapabilities c = n == null ? null : cm.getNetworkCapabilities(n);
+            if (c == null) return "{\"online\":false,\"vpn\":false}";
+            return "{\"online\":true,\"vpn\":" + c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) + "}";
         } catch (Exception e) {
-            // no app can handle it
+            return "{\"online\":true,\"vpn\":false}";
         }
     }
 
-    private boolean openAppHome(String pkg) {
-        if (pkg == null) return false;
+    private void watchNetwork() {
         try {
-            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-            if (launch == null) return false;
-            startActivity(launch);
-            return true;
-        } catch (Exception e) {
-            return false;
+            ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+            netCb = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onCapabilitiesChanged(Network n, NetworkCapabilities c) {
+                    js("window.SHKnet&&SHKnet(" + netState() + ")");
+                }
+
+                @Override
+                public void onLost(Network n) {
+                    js("window.SHKnet&&SHKnet(" + netState() + ")");
+                }
+            };
+            cm.registerDefaultNetworkCallback(netCb);
+        } catch (Exception ignored) {
         }
     }
 
@@ -131,7 +137,32 @@ public class MainActivity extends Activity {
         if (web.canGoBack()) {
             web.goBack();
         } else {
-            super.onBackPressed();
+            moveTaskToBack(true);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) web.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+    }
+
+    @Override
+    protected void onDestroy() {
+        try {
+            if (netCb != null) getSystemService(ConnectivityManager.class).unregisterNetworkCallback(netCb);
+        } catch (Exception ignored) {
+        }
+        if (web != null) {
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
     }
 }
